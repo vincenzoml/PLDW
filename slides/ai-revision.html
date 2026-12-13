@@ -125,6 +125,37 @@ forall c, d: Client .
 </section>
 
 <section>
+  <h2>The harness</h2>
+  <ul>
+    <li>A language model alone produces text. What turns it into an agent is the program around it: the <strong>harness</strong>.</li>
+    <li>The harness decides which tools the model may call, which actions need a person's permission, which checks run on what it produces, and what is recorded.</li>
+    <li>The model proposes a change; the harness decides whether it is accepted. Its checks are the specification made executable: tests, a type checker, a model checker, a proof checker.</li>
+    <li>Claude Code is a harness, with permission prompts and hooks. NAIMA adds a guarded main branch, evidence attached to every item and model checking among the checks.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where the harness comes from</h2>
+  <table style="font-size:.62em">
+    <tr><th>field</th><th>what it gives the harness</th></tr>
+    <tr><td>language theory</td><td>every check is a language processor: a parser accepts the sentences of a grammar, a type checker the well-typed programs, a model checker evaluates a formula on a model as our interpreters evaluate a program on an environment and a store</td></tr>
+    <tr><td>software engineering</td><td>tests, continuous integration, review by someone other than the author, a trace from each requirement to the evidence that it holds</td></tr>
+    <tr><td>mathematics</td><td>logic to state properties, proofs to establish them, proof checkers to verify the proofs; through Curry–Howard, a type is a proposition and a program of that type is a proof of it</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Famous cases, with and without a check</h2>
+  <table style="font-size:.6em">
+    <tr><th>year</th><th>case</th><th>what happened</th></tr>
+    <tr><td>1994</td><td>Pentium FDIV</td><td>missing entries in a division table gave wrong results in rare cases; Intel took a charge of about 475 million dollars, then invested in formal verification of its floating point</td></tr>
+    <tr><td>1996</td><td>Ariane 5, flight 501</td><td>code reused from Ariane 4 converted a 64-bit float to a 16-bit integer and overflowed; the rocket was destroyed 37 seconds after launch</td></tr>
+    <tr><td>2009</td><td>seL4</td><td>an operating system kernel with a machine-checked proof, in Isabelle/HOL, that its code implements its specification</td></tr>
+    <tr><td>2015</td><td>Amazon Web Services</td><td>engineers report that TLA+ models found subtle bugs in designs such as DynamoDB, with traces of tens of steps that no test had reached</td></tr>
+  </table>
+</section>
+
+<section>
   <h2>A claim is not evidence</h2>
   <figure><img src="assets/ai-revision/site-evidence.png" alt="NAIMA's ranking of evidence: you saw it yourself, something kept, the live state, before and after, and the code looks right, which is not evidence"></figure>
   <p>"Done", "fixed", "published" are accepted when a check made after the change shows them, on the real thing. "The code looks right" does not count.</p>
@@ -177,6 +208,34 @@ forall c, d: Client .
       </ul>
     </div>
   </div>
+</section>
+
+<section>
+  <h2>Harnesses in mathematics</h2>
+  <table style="font-size:.6em">
+    <tr><th>year</th><th>work</th><th>the check</th></tr>
+    <tr><td>2020–22</td><td>Liquid Tensor Experiment: a theorem of Clausen and Scholze, formalised at Scholze's request</td><td>Lean and its library mathlib</td></tr>
+    <tr><td>2023</td><td>FunSearch: new large cap sets, found by programs that a language model proposed</td><td>an evaluator that scores each program</td></tr>
+    <tr><td>2024</td><td>AlphaProof and AlphaGeometry 2: silver-medal level at the International Mathematical Olympiad</td><td>proofs checked in Lean</td></tr>
+    <tr><td>2024</td><td>Equational Theories Project: about 22 million implications between laws of magmas, settled together</td><td>automated provers, results checked in Lean</td></tr>
+    <tr><td>2025</td><td>AlphaEvolve: 4×4 complex matrices multiplied with 48 multiplications, one fewer than Strassen's method</td><td>an evaluator that checks and measures each candidate</td></tr>
+  </table>
+  <p class="note">In each case the generator could be wrong; the check is what made the result mathematics.</p>
+</section>
+
+<section>
+  <h2>Will tests become proofs?</h2>
+  <table style="font-size:.62em">
+    <tr><th>check</th><th>what must be stated</th></tr>
+    <tr><td>an example test</td><td>one input and its expected output</td></tr>
+    <tr><td>a property test</td><td>a property, tried on many generated inputs</td></tr>
+    <tr><td>model checking</td><td>a property and a finite model, checked on all its runs</td></tr>
+    <tr><td>a proof</td><td>a theorem, valid in every case</td></tr>
+  </table>
+  <ul>
+    <li>Where a system can be specified precisely, checks are moving down this table, and each step asks for a more precise statement: more mathematics, not less.</li>
+    <li>Tests stay where the specification ends: real devices, networks and people, and the specification itself, which can be wrong. The synchronisation project keeps each test next to its formula.</li>
+  </ul>
 </section>
 
 <section>
