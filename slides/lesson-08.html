@@ -88,7 +88,7 @@ args: (expr ("," expr)*)?
   <h2>Four decisions in that grammar</h2>
   <ul>
     <li>A declaration is a <strong>command</strong>, like <code>var</code>: it changes what names mean, and gives no value.</li>
-    <li>The body is an <strong>expression</strong>: a function computes a value and does nothing else. No <code>print</code>, no assignment inside. (Bodies made of commands: exercise 2.)</li>
+    <li>The body is an <strong>expression</strong>: a function computes a value and does nothing else. No <code>print</code>, no assignment inside. (Bodies made of commands: exercise 1.)</li>
     <li>A call is an <strong>expression</strong>: <code>2 + f(1)</code> is allowed wherever a number is.</li>
     <li><strong>A function is not a value.</strong> It has a name, and the name can only be called: not printed, not stored in a variable, not passed as an argument.</li>
   </ul>
@@ -330,7 +330,7 @@ Division by zero
     <div>
       <p class="lead"><code>f</code> never reads <code>x</code>, and the program fails anyway: the argument is computed before the call.</p>
       <ul>
-        <li><strong>Call by name</strong>: bind <code>x</code> to <code>1 / 0</code> not computed, with the caller's environment, and compute it only if the body uses it. It prints 0. Exercise 3.</li>
+        <li><strong>Call by name</strong>: bind <code>x</code> to <code>1 / 0</code> not computed, with the caller's environment, and compute it only if the body uses it. It prints 0. Exercise 2.</li>
         <li><strong>Call by reference</strong>: bind the parameter to the location of the argument. It needs arguments with a location, and bodies that assign. We have neither.</li>
       </ul>
     </div>
@@ -493,7 +493,7 @@ print even(10)
       <pre class="out"><code class="language-text" data-trim>
 Undefined identifier: odd
       </code></pre>
-      <p><strong>Mutual recursion.</strong> The body of <code>even</code> runs in the environment of its declaration plus <code>even</code> itself. <code>odd</code> is declared later, so it is not there. Exercise 1: declare the two together.</p>
+      <p><strong>Mutual recursion.</strong> The body of <code>even</code> runs in the environment of its declaration plus <code>even</code> itself. <code>odd</code> is declared later, so it is not there.</p>
     </div>
     <div>
       <pre><code class="language-text" data-trim>
@@ -504,7 +504,7 @@ print count(1000000)
       <pre class="out"><code class="language-text" data-trim>
 RecursionError: maximum recursion depth exceeded
       </code></pre>
-      <p><strong>Depth.</strong> The program is correct, and its value is 1000000. It fails because our recursion uses Python's: each call of <code>count</code> is several nested calls of <code>evaluate</code> (the call, the <code>if</code>, the <code>+</code>), waiting on Python's stack. Lecture 7 raised Python's limit to a million calls for the <code>while</code>, and here they run out. Exercise 4.</p>
+      <p><strong>Depth.</strong> The program is correct, and its value is 1000000. It fails because our recursion uses Python's: each call of <code>count</code> is several nested calls of <code>evaluate</code> (the call, the <code>if</code>, the <code>+</code>), waiting on Python's stack. Lecture 7 raised Python's limit to a million calls for the <code>while</code>, and here they run out.</p>
     </div>
   </div>
 </section>
@@ -578,13 +578,13 @@ print g(3)
   <table style="font-size:.64em">
     <tr><th>decision</th><th>alternative</th><th>why</th></tr>
     <tr><td>a declaration is a command</td><td>an expression, as <code>let</code></td><td>the commands after it see it</td></tr>
-    <tr><td>the body is one expression</td><td>commands with <code>return</code> (exercise 2)</td><td>a function does not change the state</td></tr>
+    <tr><td>the body is one expression</td><td>commands with <code>return</code> (exercise 1)</td><td>a function does not change the state</td></tr>
     <tr><td>functions can only be called</td><td>functions as values; anonymous functions (λ)</td><td>no heap, no garbage collector</td></tr>
     <tr><td>the environment of the declaration</td><td>the caller's: dynamic scoping</td><td>names known from the text</td></tr>
     <tr><td>the store of the call</td><td>—</td><td>a variable holds its current value</td></tr>
-    <tr><td>call by value, parameters as in <code>let</code></td><td>by name (exercise 3), by reference</td><td>arguments computed once</td></tr>
-    <tr><td>recursion: the name bound again at each call</td><td>a circular environment; the caller's lookup; <code>and</code> (exercise 1)</td><td>one line</td></tr>
-    <tr><td>depth: Python's stack</td><td>our own stack; an error of our language (exercise 4)</td><td>the simplest</td></tr>
+    <tr><td>call by value, parameters as in <code>let</code></td><td>by name (exercise 2), by reference</td><td>arguments computed once</td></tr>
+    <tr><td>recursion: the name bound again at each call</td><td>a circular environment; the caller's lookup</td><td>one line</td></tr>
+    <tr><td>depth: Python's stack</td><td>our own stack; an error of our language</td><td>the simplest</td></tr>
   </table>
 </section>
 
@@ -706,28 +706,7 @@ execute:   FunctionDecl
 </section>
 
 <section>
-  <h2>Exercise 1 · Mutual recursion</h2>
-  <div class="split flip">
-    <pre><code class="language-text" data-trim>
-function even(n) =
-  if n == 0 then true else odd(n - 1) endif
-and odd(n) =
-  if n == 0 then false else even(n - 1) endif;
-print even(10)                        true
-    </code></pre>
-    <div>
-      <p class="cite">Level 1 of 5</p>
-      <ol>
-        <li>Make <code>even</code> and <code>odd</code> work: a declaration <code>function … and …</code> over both names, or function names looked up in the caller's environment.</li>
-        <li>With a program whose output differs, say what the second way costs.</li>
-      </ol>
-      <p>Today's interpreter: <a href="https://github.com/vincenzoml/PLDW/blob/main/code/lesson-08/functions.py"><code>code/lesson-08/functions.py</code></a></p>
-    </div>
-  </div>
-</section>
-
-<section>
-  <h2>Exercise 2 · Bodies made of commands</h2>
+  <h2>Exercise 1 · Bodies made of commands</h2>
   <div class="split flip">
     <pre><code class="language-text" data-trim>
 function sum(n) =
@@ -737,18 +716,19 @@ function sum(n) =
 print sum(4)                          10
     </code></pre>
     <div>
-      <p class="cite">Level 2 of 5</p>
+      <p class="cite">Level 1 of 2</p>
       <ol>
         <li>Allow a body made of a sequence of commands, ending with <code>return e</code>.</li>
         <li>Parameters now need locations, allocated and released as <code>execute_block</code> does. Write the equation before the code.</li>
         <li>Which programs of this lecture print something different?</li>
       </ol>
+      <p>Today's interpreter: <a href="https://github.com/vincenzoml/PLDW/blob/main/code/lesson-08/functions.py"><code>code/lesson-08/functions.py</code></a></p>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Exercise 3 · Call by name</h2>
+  <h2>Exercise 2 · Call by name</h2>
   <div class="split flip">
     <pre><code class="language-text" data-trim>
 function f(x) = 0;
@@ -759,41 +739,14 @@ var n = 1;
 print twice(n * 10)                   20
     </code></pre>
     <div>
-      <p class="cite">Level 3 of 5</p>
+      <p class="cite">Level 2 of 2</p>
       <ol>
         <li>Bind each parameter to its argument, not computed, together with the caller's environment. Compute it when the body uses it.</li>
-        <li>In <code>twice</code>, the argument is computed twice. Then add memoisation: computed at most once.</li>
+        <li>In <code>twice</code>, how many times is the argument computed?</li>
       </ol>
+      <p class="note">A solution is in <a href="https://github.com/vincenzoml/PLDW/blob/main/code/lesson-08/solutions.py"><code>code/lesson-08/solutions.py</code></a>.</p>
     </div>
   </div>
-</section>
-
-<section>
-  <h2>Exercise 4 · Python's stack</h2>
-  <div class="split flip">
-    <pre><code class="language-text" data-trim>
-function count(n) =
-  if n == 0 then 0 else 1 + count(n - 1) endif;
-print count(1000000)
-    </code></pre>
-    <div>
-      <p class="cite">Level 4 of 5</p>
-      <ol>
-        <li>Make this program either work (an evaluator with its own stack) or fail with an error of <em>our</em> language, not a Python <code>RecursionError</code>.</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section>
-  <h2>Exercise 5 · A step back</h2>
-  <p class="cite">Level 5 of 5 · for your language</p>
-  <ol>
-    <li>What does the environment of your language contain that is worth capturing in a closure? What is in the store?</li>
-    <li>Are functions needed at all, or are <code>let</code>s with parameters enough?</li>
-    <li>Write the equation before the grammar, and keep it: it is the slide the examiners will ask about.</li>
-  </ol>
-  <p class="note">A solution of exercises 1, 3 and 4 is in <a href="https://github.com/vincenzoml/PLDW/blob/main/code/lesson-08/solutions.py"><code>code/lesson-08/solutions.py</code></a>.</p>
 </section>
 
 </div></div>
