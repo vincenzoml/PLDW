@@ -230,6 +230,14 @@ def execute_block(block: Sequence, env: Environment, state: State) -> State:
     return State(store=new_state.store, next_loc=state.next_loc)
 
 
+def execute_while_by_recursion(
+    cond: Expression, body: Sequence, env: Environment, state: State
+) -> State:
+    if evaluate_condition(cond, env, state):
+        return execute_while_by_recursion(cond, body, env, execute_block(body, env, state))
+    return state
+
+
 def execute(command: Command, env: Environment, state: State) -> tuple[Environment, State]:
     match command:
         case VarDecl(name, expr):
@@ -248,9 +256,7 @@ def execute(command: Command, env: Environment, state: State) -> tuple[Environme
                 return env, execute_block(then_branch, env, state)
             return env, execute_block(else_branch, env, state)
         case While(cond, body):
-            while evaluate_condition(cond, env, state):
-                state = execute_block(body, env, state)
-            return env, state
+            return env, execute_while_by_recursion(cond, body, env, state)
         case FunctionGroup(functions):
             new_env = env
             for function in functions:

@@ -12,11 +12,16 @@ from this file, in the order they appear here.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from lark import Lark, Token, Tree
 from lark.exceptions import LarkError
+
+# while is run by recursion, as in Lecture 7, and so are function calls: Python's
+# default limit of about 1000 open calls is far too low, so we raise it.
+sys.setrecursionlimit(1_000_000)
 
 # --- Syntax: the language of Lecture 7, with functions --------------------------
 
@@ -486,6 +491,15 @@ def execute_block(block: Sequence, env: Environment, state: State) -> State:
     return State(store=new_state.store, next_loc=state.next_loc)
 
 
+def execute_while_by_recursion(
+    cond: Expression, body: Sequence, env: Environment, state: State
+) -> State:
+    """The equation of while, transcribed literally: this is how execute runs while."""
+    if evaluate_condition(cond, env, state):
+        return execute_while_by_recursion(cond, body, env, execute_block(body, env, state))
+    return state
+
+
 def execute(command: Command, env: Environment, state: State) -> tuple[Environment, State]:
     match command:
         case VarDecl(name, expr):
@@ -506,9 +520,7 @@ def execute(command: Command, env: Environment, state: State) -> tuple[Environme
                 return env, execute_block(then_branch, env, state)
             return env, execute_block(else_branch, env, state)
         case While(cond, body):
-            while evaluate_condition(cond, env, state):
-                state = execute_block(body, env, state)
-            return env, state
+            return env, execute_while_by_recursion(cond, body, env, state)
         case FunctionDecl(name):
             return bind(env, name, Closure(command, env)), state
 
@@ -608,7 +620,7 @@ EXAMPLES: dict[str, str] = {
     """,
     "deep recursion": """
         function count(n) = if n == 0 then 0 else 1 + count(n - 1) endif;
-        print count(1000)
+        print count(1000000)
     """,
 }
 

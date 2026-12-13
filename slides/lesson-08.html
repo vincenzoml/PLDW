@@ -461,12 +461,12 @@ Undefined identifier: odd
       <pre><code class="language-text" data-trim>
 function count(n) =
   if n == 0 then 0 else 1 + count(n - 1) endif;
-print count(1000)
+print count(1000000)
       </code></pre>
       <pre class="out"><code class="language-text" data-trim>
 RecursionError: maximum recursion depth exceeded
       </code></pre>
-      <p>Correct, and it does not run: <code>evaluate</code> uses Python's stack. Lecture 7 escaped with a Python loop; a recursive function is not a loop. Exercise 4.</p>
+      <p>Correct, and it does not run: each call of <code>count</code> opens Python calls of <code>evaluate</code>, and the million allowed since Lecture 7 run out. Exercise 4.</p>
     </div>
   </div>
 </section>
@@ -630,12 +630,12 @@ print twice(n * 10)                   20
     <pre><code class="language-text" data-trim>
 function count(n) =
   if n == 0 then 0 else 1 + count(n - 1) endif;
-print count(1000)
+print count(1000000)
     </code></pre>
     <div>
       <p class="cite">Level 4 of 5</p>
       <ol>
-        <li>Make this program either work (with <code>sys.setrecursionlimit</code>, or an evaluator with its own stack) or fail with an error of <em>our</em> language, not a Python <code>RecursionError</code>.</li>
+        <li>Make this program either work (an evaluator with its own stack) or fail with an error of <em>our</em> language, not a Python <code>RecursionError</code>.</li>
       </ol>
     </div>
   </div>
