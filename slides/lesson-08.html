@@ -454,15 +454,6 @@ call_env = bind(closure.env, function.name, closure)  # now
 </section>
 
 <section>
-  <h2>Other ways to get the same result</h2>
-  <ul>
-    <li><strong>Look <code>fact</code> up where it is called.</strong> At the call, the caller's environment does contain <code>fact</code>. But that is dynamic scoping for function names: what the body means would depend on where it is called, which is what we rejected for variables.</li>
-    <li><strong>Build an environment that contains itself.</strong> Make the closure contain an environment that contains the closure itself. Scheme's <code>letrec</code> and OCaml's <code>let rec</code> do this. In our Python it is possible, and hard to read.</li>
-  </ul>
-  <p>We take the one line: same result for a single function, and the environment stays a plain chain of bindings.</p>
-</section>
-
-<section>
   <h2>It runs</h2>
   <div class="split flip">
     <div>
