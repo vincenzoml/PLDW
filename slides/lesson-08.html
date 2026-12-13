@@ -79,7 +79,8 @@ ifexpr: "if" expr "then" expr "else" expr "endif"
     </code></pre>
     <div>
       <p class="lead">A declaration is a new command. A call, and an <code>if</code> that gives a value, are new expressions.</p>
-      <p><code>( ... )?</code> means "zero or one time": <code>function now() = x</code> has no parameters, and it is not useless.</p>
+      <p>In <code>params</code> and <code>args</code>, the <code>?</code> after the parentheses makes the whole list optional, so a function can have no parameters at all.</p>
+      <p>Such a function is still useful: <code>function now() = x</code> gives the value that the variable <code>x</code> has at the moment of the call.</p>
     </div>
   </div>
 </section>
