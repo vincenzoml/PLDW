@@ -353,33 +353,87 @@ Division by zero
 </section>
 
 <section>
-  <h2>Two things are missing</h2>
+  <h2>The goal: factorial</h2>
   <div class="split flip">
-    <pre><code class="language-python" data-trim>
-case IfExpr(cond, then_branch, else_branch):
-    if evaluate_condition(cond, env, state):
-        return evaluate(then_branch, env, state)
-    return evaluate(else_branch, env, state)
+    <pre><code class="language-text" data-trim>
+function fact(n) =
+  if n == 0 then 1 else n * fact(n - 1) endif;
+print fact(5)
     </code></pre>
     <div>
-      <p class="lead"><strong>A base case.</strong> The choice must happen inside an expression, and the <code>if</code> of Lecture 7 is a command. So: an <code>if</code> for expressions, with the same keywords, that computes one branch only.</p>
-      <p><strong>The function itself.</strong> The closure of <code>fact</code> keeps the environment <em>before</em> the declaration, which does not contain <code>fact</code>. The first recursive call would fail with <code>Undefined identifier: fact</code>.</p>
+      <p class="lead">We want this program to print 120. With what we have so far it cannot, for two reasons.</p>
+      <ol>
+        <li><strong>No choice inside expressions.</strong> The body of a function is an expression, and the <code>if</code> of Lecture 7 is a command.</li>
+        <li><strong><code>fact</code> cannot see itself.</strong> Inside the body, the name <code>fact</code> is not bound to anything.</li>
+      </ol>
+      <p>One slide for each.</p>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Three ways out, one line</h2>
-  <ul>
-    <li>Look the name of the function up in the environment of the <em>caller</em>: dynamic scoping, for function names only. The body depends on the place of the call again.</li>
-    <li>Build, at the declaration, an environment that contains the closure that contains it. Python allows it, because <code>bind</code> looks names up only when asked. It works, and it is hard to read.</li>
-    <li>At the call, before the parameters:</li>
-  </ul>
+  <h2>1. An <code>if</code> inside expressions</h2>
+  <p class="formula">\( ⟦\mathtt{if}\ c\ \mathtt{then}\ e_1\ \mathtt{else}\ e_2⟧(\rho, \sigma) = ⟦e_1⟧(\rho, \sigma) \text{ if } ⟦c⟧(\rho, \sigma) \text{ is true, else } ⟦e_2⟧(\rho, \sigma) \)</p>
+  <div class="split flip">
+    <div>
+      <pre><code class="language-python" data-trim>
+case IfExpr(cond, then_branch, else_branch):
+    if evaluate_condition(cond, env, state):
+        return evaluate(then_branch, env, state)
+    return evaluate(else_branch, env, state)
+      </code></pre>
+      <pre><code class="language-text" data-trim>
+function f(x) = if x == 0 then 0 else 1 / 0 endif;
+print f(0)
+      </code></pre>
+      <pre class="out"><code class="language-text" data-trim>
+0
+      </code></pre>
+    </div>
+    <div>
+      <p class="lead">Same keywords as the command, but it gives a value.</p>
+      <p>Only the chosen branch is computed: <code>1 / 0</code> is never touched.</p>
+      <p>This matters for recursion. If both branches were computed, <code>fact(0)</code> would also compute <code>fact(-1)</code>, then <code>fact(-2)</code>, and never stop. The <code>then</code> branch is the base case.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Why <code>fact</code> is not found</h2>
+  <p>Call \( \rho_0 \) the environment just before the declaration. It has no <code>fact</code>.</p>
+  <ol>
+    <li><code>function fact(n) = …</code> builds the closure \( c = \langle \mathtt{fact}, n, e, \rho_0\rangle \) and gives \( \rho_1 = \rho_0[\mathtt{fact} \mapsto c] \).</li>
+    <li><code>print fact(5)</code> runs in \( \rho_1 \): <code>fact</code> is there, so the call starts.</li>
+    <li>The body runs in the environment <em>of the closure</em> plus the parameter: \( \rho_0[n \mapsto 5] \). Static scoping, as decided.</li>
+    <li>The body reaches <code>fact(n - 1)</code> and looks <code>fact</code> up in \( \rho_0[n \mapsto 5] \). It is not there.</li>
+  </ol>
+  <pre class="out"><code class="language-text" data-trim>
+Undefined identifier: fact
+  </code></pre>
+  <p class="note">\( c \) cannot simply contain \( \rho_1 \): \( \rho_1 \) is built from \( c \), so \( c \) would have to exist before itself.</p>
+</section>
+
+<section>
+  <h2>The fix: one line at the call</h2>
   <pre><code class="language-python" data-trim>
 call_env = bind(closure.env, function.name, closure)
   </code></pre>
-  <p>The body can now call <code>fact</code>; the recursive call binds it again, one level deeper. This is the \( f \mapsto \rho(f) \) in the equation.</p>
-  <p class="note">Scheme's <code>letrec</code> and OCaml's <code>let rec</code> do this for you.</p>
+  <p class="lead">Before binding the parameters, the call binds the name of the function to the closure being called. This is the \( f \mapsto \rho(f) \) in the equation.</p>
+  <ul>
+    <li><code>fact(5)</code> runs its body in \( \rho_0[\mathtt{fact} \mapsto c][n \mapsto 5] \). Now <code>fact(n - 1)</code> finds \( c \).</li>
+    <li><code>fact(4)</code> starts again from \( \rho_0 \): \( \rho_0[\mathtt{fact} \mapsto c][n \mapsto 4] \). The \( n \) of the caller is not touched.</li>
+    <li>…down to <code>fact(0)</code>, where the <code>if</code> takes the <code>then</code> branch and gives 1. The pending multiplications then complete: 120.</li>
+  </ul>
+  <p class="note">The closure never changes. Each call puts the name back, one level deeper.</p>
+</section>
+
+<section>
+  <h2>Other ways to get the same result</h2>
+  <ul>
+    <li><strong>Look <code>fact</code> up where it is called.</strong> At the call, the caller's environment does contain <code>fact</code>. But that is dynamic scoping for function names: what the body means would depend on where it is called, which is what we rejected for variables.</li>
+    <li><strong>Build an environment that contains itself.</strong> Make \( c \) contain an environment that contains \( c \). Scheme's <code>letrec</code> and OCaml's <code>let rec</code> do this. In our Python it is possible, and hard to read.</li>
+  </ul>
+  <p>We take the one line: same result for a single function, and the environment stays a plain chain of bindings.</p>
 </section>
 
 <section>
@@ -422,7 +476,7 @@ print even(10)
       <pre class="out"><code class="language-text" data-trim>
 Undefined identifier: odd
       </code></pre>
-      <p><code>odd</code> is declared after <code>even</code>, and the line above adds only <code>even</code> to itself. Mutual recursion: exercise 1.</p>
+      <p><strong>Mutual recursion.</strong> The body of <code>even</code> runs in the environment of its declaration plus <code>even</code> itself. <code>odd</code> is declared later, so it is not there. Exercise 1: declare the two together.</p>
     </div>
     <div>
       <pre><code class="language-text" data-trim>
@@ -433,7 +487,7 @@ print count(1000000)
       <pre class="out"><code class="language-text" data-trim>
 RecursionError: maximum recursion depth exceeded
       </code></pre>
-      <p>Correct, and it does not run: each call of <code>count</code> opens Python calls of <code>evaluate</code>, and the million allowed since Lecture 7 run out. Exercise 4.</p>
+      <p><strong>Depth.</strong> The program is correct, and its value is 1000000. It fails because our recursion uses Python's: each call of <code>count</code> is several nested calls of <code>evaluate</code> (the call, the <code>if</code>, the <code>+</code>), waiting on Python's stack. Lecture 7 raised Python's limit to a million calls for the <code>while</code>, and here they run out. Exercise 4.</p>
     </div>
   </div>
 </section>
