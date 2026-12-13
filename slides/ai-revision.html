@@ -19,7 +19,9 @@
   .reveal .imgs figcaption { font-family: var(--mono); font-size: 14px; color: var(--ink-2); margin-top: 6px; }
   .reveal img.alpha { background: repeating-conic-gradient(#d9d6cd 0 25%, #f7f5ef 0 50%) 0 0 / 24px 24px; }
   /* screenshots: never wider than the slide */
-  .reveal figure img { max-width: 100%; height: auto; max-height: 44vh; margin: 0 auto; }
+  .reveal figure img { max-width: 100%; height: auto; max-height: 300px; margin: 0 auto; }
+  /* this deck is read aloud: slightly smaller text, so that no browser wraps it off the slide */
+  .reveal .slides section > ul, .reveal .slides section > p, .reveal .split li, .reveal .split p { font-size: 0.92em; }
   /* few code blocks in this deck: larger than in the lectures */
   .reveal pre code { font-size: 1.3em; line-height: 1.45; }
 </style>
@@ -77,7 +79,6 @@ RecursionError: maximum recursion depth exceeded
     <li>A peer-to-peer synchronisation program, written mostly by agents. Every day a different hand-written part of the protocol broke.</li>
     <li>Each fix was tested on the case that had failed, and something else failed the next day.</li>
     <li>Some fixes were fixed limits on windows and buffers, never approved, that contradicted the specification. Hours went into debugging around them.</li>
-    <li>"It works" was reported many times without a check on the real devices.</li>
   </ul>
   <p class="note">Tests show the cases someone thought of. A protocol fails in the orders of events nobody thought of.</p>
 </section>
@@ -129,7 +130,6 @@ forall c, d: Client .
     <li>A language model alone produces text. What turns it into an agent is the program around it: the <strong>harness</strong>.</li>
     <li>The harness decides which tools the model may call, which actions need a person's permission, which checks run on what it produces, and what is recorded.</li>
     <li>The model proposes a change; the harness decides whether it is accepted. Its checks are the specification made executable: tests, a type checker, a model checker, a proof checker.</li>
-    <li>Claude Code is a harness, with permission prompts and hooks. NAIMA adds a guarded main branch, evidence attached to every item and model checking among the checks.</li>
   </ul>
 </section>
 
@@ -214,10 +214,10 @@ forall c, d: Client .
   <ul>
     <li>Riemann stated it in 1859. For 167 years it stayed open, and hundreds of theorems on prime numbers were proved "assuming the Riemann hypothesis".</li>
     <li>On 20 November 2026 Levent Alpöge released a proof: a Lean library of about 17 million lines, developed with the help of Claude.</li>
-    <li>The next day the Lean FRO and the Mathlib Initiative certified it: the statement is the one in Mathlib, and the proof passed Lean's kernel and several independent checkers.</li>
+    <li>The next day the Lean FRO and the Mathlib Initiative certified it, after several independent proof checkers accepted it.</li>
     <li>No proof in words was released. We know that the hypothesis is true; mathematicians are now reading the proof to find out why, and what new mathematics is in it. That part is still ours.</li>
   </ul>
-  <p class="note">Sources: the Lean community blog, 21 November 2026; Wikipedia, "Riemann hypothesis".</p>
+  <aside class="notes">Sources: the Lean community blog, 21 November 2026; Wikipedia, "Riemann hypothesis".</aside>
 </section>
 
 <section>
@@ -242,8 +242,8 @@ forall c, d: Client .
 
 <section>
   <h2>The Models tab</h2>
-  <figure><img src="assets/ai-revision/models-claims.png" alt="NAIMA's Models tab on the claim protocol: on the left the path taken, claim then commit then claim; on the right what happened and the steps the model allows now, grouped by action; below, paths, bookmarks and counterexamples found by checking"></figure>
-  <p>Every mCRL2 model of the project can be played step by step: <em>the path</em> taken so far, <em>what happened</em> and <em>what can happen now</em>, saved runs, and the <em>properties</em>, checked by mCRL2. A property that fails leaves its counterexample here, to replay one step at a time.</p>
+  <figure><img style="max-height:360px" src="assets/ai-revision/models-claims.png" alt="NAIMA's Models tab on the claim protocol: on the left the path taken, claim then commit then claim; on the right what happened and the steps the model allows now, grouped by action; below, paths, bookmarks and counterexamples found by checking"></figure>
+  <p>Any mCRL2 model of the project, played step by step. A property that fails leaves its counterexample here.</p>
 </section>
 
 <section>
@@ -255,61 +255,93 @@ forall c, d: Client .
 <section>
   <h2>A user interface made of state machines</h2>
   <div class="split flip">
-    <figure><img src="assets/ai-revision/ui-tab-list.png" alt="NAIMA's UI tab: the app as a whole, and 31 parts of the app, each a small machine checked on its own, with a one-line description"></figure>
+    <figure><img style="max-height:340px" src="assets/ai-revision/ui-tab-list.png?v=2" alt="NAIMA's UI tab: the app as a whole, and 31 parts of the app, each a small machine checked on its own, with a one-line description"></figure>
     <div>
       <p class="lead">NAIMA's interface is written in Svelte, and all its logic is in state machines.</p>
       <ul>
-        <li>Each part of the app (the calendar, the item buttons, the diary) is a small machine, modelled in mCRL2 and checked on its own.</li>
-        <li>The code of each machine, in TypeScript and Svelte, is generated from its model by naima-codegen. Nobody writes it by hand.</li>
+        <li>Each part of the app is a small machine, modelled in mCRL2 and checked on its own.</li>
+        <li>Its code is generated from the model by naima-codegen, not written by hand.</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>One step of the model, from model to app</h2>
-  <div class="stack">
-    <pre><code class="language-text" data-trim>
-% the model (mCRL2): from the past or a goal, the person goes back to live
-+ (moment != LIVE || line != pline(0)) ->
-    c_live . Core(moment = LIVE, at = commit(0), aim = goal(0), line = pline(0), due = true)
+  <h2>The model and the Svelte code share their names</h2>
+  <div class="split">
+    <div>
+      <pre><code class="language-text" data-trim>
+% mCRL2: the state is the parameters of Core
+Core(moment: Moment, screen: Screen, ...)
 
-% a property (μ-calculus): after picking a commit, Live is always one step away
-[true* . (exists c: Commit . select(c)) . (!live)*] &lt;(reload || visit)* . live&gt; true
-    </code></pre>
-    <pre><code class="language-javascript" data-trim>
-// the app (Svelte): Escape goes back to today, through the generated machine
-if (e.key === "Escape" &amp;&amp; !isLive()) shell.live();   // false if the model forbids it now
-    </code></pre>
+% an action the person can take, when allowed
+(moment != LIVE) -&gt;
+    c_live . Core(moment = LIVE)
+      </code></pre>
+    </div>
+    <div>
+      <pre><code class="language-javascript" data-trim>
+// generated by naima-codegen
+class Shell {
+  view: { moment, screen, ... }
+  live(): boolean
+}
+      </code></pre>
+    </div>
   </div>
-  <p class="note">The property is simplified for the slide. The app can only ask the machine for a step; the model decides whether it happens.</p>
-</section>
-
-<section>
-  <h2>Using the model of the UI</h2>
-  <figure><img src="assets/ai-revision/ui-tab-app.png" alt="NAIMA's UI tab on the whole app: on the left the real app, live; on the right the path of the machine and the steps it allows now, such as going to each screen"></figure>
-  <p>The UI tab steps the app's own machine and shows the <em>real</em> app in each state. A click in the app is added to the path as a step; when the app asks for a step the model refuses, the tab shows the disagreement: a path the app has and the model does not.</p>
-</section>
-
-<section>
-  <h2>Formalising languages, and their explanations</h2>
   <ul>
-    <li>In the Models tab every formal step comes with a sentence written by an agent: <code>select(commit(0))</code> is shown as "The person picks a commit on the commit map. The screens show the project as it was then."</li>
-    <li>The step has a semantics, checked by mCRL2. The sentence does not: nothing yet checks that it says what the step does.</li>
-    <li>Agents now write the models, the properties and the explanations. The time has come to define these languages precisely: models, properties, and also the language of their explanations, so that each one can be checked against the others.</li>
-    <li>That is the work of this course: syntax, semantic domains, and an interpreter that gives every sentence a meaning.</li>
+    <li>Each parameter of the model becomes a field of <code>view</code>, with the same name; each action <code>c_live</code> becomes a method <code>live()</code>.</li>
+    <li>The method returns <code>false</code>, and changes nothing, when the model does not allow the step now.</li>
+  </ul>
+  <aside class="notes">Simplified for the slide: the real shell has 12 parameters and 18 actions.</aside>
+</section>
+
+<section>
+  <h2>How the Svelte app uses the machine</h2>
+  <pre><code class="language-javascript" data-trim>
+// App.svelte: what is shown is read from the machine's state
+const diaryShown = $derived(shell.view.screen === "DIARY");
+
+// a key or a click asks the machine for a step
+if (e.key === "Escape" &amp;&amp; shell.view.moment !== "LIVE") shell.live();
+  </code></pre>
+  <ul>
+    <li>The app never assigns <code>screen</code> or <code>moment</code> itself. It reads them, and asks for steps.</li>
+    <li>So every state the app can be in is a state of the model, and the properties checked on the model hold for the app.</li>
   </ul>
 </section>
 
 <section>
-  <h2>For your project</h2>
+  <h2>The machine drives a replay of the app</h2>
+  <figure><img style="max-height:410px" src="assets/ai-revision/ui-tab-replay.png?v=2" alt="NAIMA's UI tab on the Metric faces machine: on the left the path of the machine, s0 to s2; in the middle the app in this state, replayed on sample data; on the right the step just taken, its sentence, what the model replied, and the steps possible now"></figure>
+  <p>Left, the machine's path, s0 to s2. Right, the real app, replayed along that path on sample data.</p>
+</section>
+
+<section>
+  <h2>Each step comes with a sentence</h2>
+  <pre><code class="language-text" data-trim>
+select(commit(0))
+  </code></pre>
+  <p class="lead">"The person picks a commit on the commit map. The screens show the project as it was then."</p>
   <ul>
-    <li>Using an AI is allowed, and it is declared in the README.</li>
-    <li>Everything it wrote is revised by you: run the examples, read the interpreter, check every claim of your README.</li>
-    <li>Write the semantic equations of your constructs: they are the specification your interpreter is checked against.</li>
-    <li>Not being able to explain the core of your interpreter (semantic domains, environment, store, evaluation, functions) means not passing.</li>
+    <li>An agent wrote the sentence, and the Models tab shows it next to the step.</li>
+    <li>The step has a semantics, and mCRL2 checks it. Nothing checks that the sentence says the same thing.</li>
   </ul>
-  <p class="note">The instructions: <a href="https://vincenzoml.github.io/PLDW/project-2026/">vincenzoml.github.io/PLDW/project-2026</a> · NAIMA: <a href="https://naima-project.github.io/naima/">naima-project.github.io/naima</a></p>
+</section>
+
+<section>
+  <h2>Time to formalise more</h2>
+  <ul>
+    <li>Agents now write models, properties, and their explanations.</li>
+    <li>Each of these is a language. Each needs a syntax and a semantics, so that one can be checked against another.</li>
+    <li>This is what the course did for a small language: grammar, semantic domains, and an interpreter that gives every program a meaning.</li>
+  </ul>
+</section>
+
+<section class="title">
+  <h1>Thank you for listening</h1>
+  <p class="sub">I hope you take one thing home: whoever writes the code, the model or the proof, someone still has to understand it and check it.</p>
+  <p class="who">NAIMA: <a href="https://naima-project.github.io/naima/">naima-project.github.io/naima</a></p>
 </section>
 
 </div></div>
