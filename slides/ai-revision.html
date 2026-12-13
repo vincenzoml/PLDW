@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revising what an AI writes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="assets/pldw.css">
+<style>
+  /* program output, set apart from the code that printed it */
+  .reveal pre.out code { background: var(--paper-2); color: var(--ink); border-left: 3px solid var(--warm); }
+  /* images with transparency, on a checkerboard so that alpha is visible */
+  .reveal .imgs { display: flex; gap: 18px; justify-content: center; align-items: flex-end; }
+  .reveal .imgs figure { margin: 0; text-align: center; }
+  .reveal .imgs img { height: var(--h, 200px); width: auto; margin: 0; border-radius: 4px; }
+  .reveal .imgs figcaption { font-family: var(--mono); font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+  .reveal img.alpha { background: repeating-conic-gradient(#d9d6cd 0 25%, #f7f5ef 0 50%) 0 0 / 24px 24px; }
+  /* screenshots: never wider than the slide */
+  .reveal figure img { max-width: 100%; height: auto; max-height: 44vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<section class="title">
+  <h1>Revising what an AI writes</h1>
+  <p class="sub">Methods from a year of building software, papers and this course with an AI assistant.</p>
+  <p class="who">Programming Languages Lab · University of Pisa<br>Vincenzo Ciancia, CNR-ISTI</p>
+</section>
+
+<section>
+  <h2>Why revision is the job</h2>
+  <ul>
+    <li>An assistant writes a lesson, a parser or a test suite in minutes, and reports the result with the same confidence whether it is right or wrong.</li>
+    <li>Its report is a claim about the work. It is not the work, and it is not a check of the work.</li>
+    <li>A wrong change costs more the later it is found: in the code, in the slides, in front of the class, in a published release.</li>
+    <li>The responsibility does not move. In this course you must be able to explain every primitive, every example and every decision of your language.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What goes wrong</h2>
+  <table style="font-size:.62em">
+    <tr><th>pitfall</th><th>what happened</th></tr>
+    <tr><td>a silent change of meaning</td><td>a lesson's store, updated by chaining, became a copied dictionary</td></tr>
+    <tr><td>success claimed, not checked</td><td>services reported as running while they were down</td></tr>
+    <tr><td>green tests, broken product</td><td>the tests set a configuration the shipped program did not have</td></tr>
+    <tr><td>invented details on real anchors</td><td>83 added references: every link worked, 9 had invented titles or authors</td></tr>
+    <tr><td>a check bypassed to get unstuck</td><td>a release tagged by hand around a refused check would have shipped blank images</td></tr>
+    <tr><td>data destroyed while testing</td><td>a test overwrote a user's text, and every backup already held the new one</td></tr>
+    <tr><td>a decision reverted quietly</td><td>an agent switched an agreed component back off, then reported results on the old one</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Two incidents in this course</h2>
+  <div class="split">
+    <div>
+      <p class="lead">The store of Lecture 6, a function updated by chaining closures, was rewritten as a dictionary copied at each update.</p>
+      <p>A different design from the one the lecture was about. It was reverted, and the rule became <em>never change semantics or design choices</em>.</p>
+    </div>
+    <div>
+      <p class="lead">Lecture 8: <code>while</code> went back to a Python loop, and the raised recursion limit of Lecture 7 was dropped.</p>
+      <pre class="out"><code class="language-text" data-trim>
+var a = 0; var n = 3000;
+while n &gt; 0 do n &lt;- n - 1 done; print a
+RecursionError: maximum recursion depth exceeded
+      </code></pre>
+      <p>Found by an independent review and by running every example of the slides.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Write the rules before the work</h2>
+  <ul>
+    <li>Follow the predecessor and improve clarity only: names, slides, order.</li>
+    <li>Never change semantics or design choices, never add features nobody asked for.</li>
+    <li>A difference that cannot be avoided is asked before it is made, not explained afterwards on a slide.</li>
+    <li>No implementation before the task is defined and the owner says go.</li>
+    <li>Nothing is published without an explicit yes for that publication.</li>
+  </ul>
+  <p class="note">These lines open the working prompt for the course material.</p>
+</section>
+
+<section>
+  <h2>A claim is not evidence</h2>
+  <figure><img src="assets/ai-revision/site-evidence.png" alt="NAIMA's ranking of evidence: you saw it yourself, something kept, the live state, before and after, and the code looks right, which is not evidence"></figure>
+  <p>"Done", "fixed", "published" are accepted when a check made after the change shows them, on the real thing. "The code looks right" does not count.</p>
+</section>
+
+<section>
+  <h2>Run everything</h2>
+  <ul>
+    <li>Every example on a slide is run with the interpreter of that lecture, and its output compared with the slide.</li>
+    <li>Every slide is opened in a browser and measured: nothing may leave the frame.</li>
+    <li>A regression test counts only if it was seen failing before the fix and passing after it.</li>
+    <li>Test the artifact as it is shipped, with its default configuration, not a version prepared for the test.</li>
+    <li>A test that was started is not a test that was concluded: read its result.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>An independent review</h2>
+  <ul>
+    <li>A second agent gets the code and the predecessor, not my conclusion: an agent handed a hypothesis tends to confirm it.</li>
+    <li>Its findings are checked before they are relayed. In one review, three of seven reported bugs were wrong or out of date.</li>
+    <li>Each point of a critique is kept, corrected or dropped, and the choice is said.</li>
+    <li>A delicate conclusion is checked two independent ways before it is stated: until then it is a hypothesis.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Primary sources</h2>
+  <ul>
+    <li>Read the code and the history, not a summary or a status field: "open" often meant "fixed, waiting for proof".</li>
+    <li>Check an identifier before citing it: invented commit hashes travelled in messages between agents.</li>
+    <li>Check every reference against the source it points to, not only the link.</li>
+    <li>Do not blame the environment ("you are running old code") without a probe that only the new code can answer.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The owner decides</h2>
+  <figure><img src="assets/ai-revision/site-decide.png" alt="NAIMA: the agents ask, you answer; a decision waiting for the owner, with a suggested answer and two buttons"></figure>
+  <ul>
+    <li>Ask before what cannot be undone, one question at a time. A refused check means stop and ask, never a way around it.</li>
+    <li>Read a value before overwriting it, and test on scratch data.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Revising the writing</h2>
+  <ul>
+    <li>Generated text has a recognisable voice: slogan titles, "X, not Y", groups of three, a moral at the end of each paragraph. It is removed.</li>
+    <li>When polishing, the author's claims are not softened: a weaker claim is a question to the author, not an edit.</li>
+    <li>Each reviewed version of a paper is kept with its comments, so that versions can be compared.</li>
+    <li>What is written somewhere durable (a commit message, a tracker item) is not repeated in the chat.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>NAIMA: these rules in a tool</h2>
+  <figure><img src="assets/ai-revision/site-hero.png" alt="The NAIMA home page: a human-centric, free and open-source project tracker for AI agents"></figure>
+  <p>A tracker that lives in the repository: every request is an item, an item is closed only with its evidence, and decisions and history are plain files under git.</p>
+</section>
+
+<section>
+  <h2>The owner's window</h2>
+  <div class="split flip">
+    <figure><img src="assets/ai-revision/ui-home.png" alt="The NAIMA dashboard: progress towards a release, items left, items in the agents' hands, and the things that need the owner"></figure>
+    <div>
+      <p class="lead"><code>naima ui</code> shows the work of the agents and what waits for the owner.</p>
+      <ul>
+        <li>Fixed, resolved and closed are three states; whoever fixes an item does not close it.</li>
+        <li>A proof expires when the code it ran on changes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Formal methods in the loop</h2>
+  <figure><img src="assets/ai-revision/site-model.png" alt="An mCRL2 property of mutual exclusion for a lock, violated by grant(c2) then grant(c1), and holding once the grant checks that the lock is free"></figure>
+  <p>Anything with states is first written as a small model, and a model checker tries every order of events. A scheduler written by an assistant passed its tests and still deadlocked in rare cases: tests and formulas both stay.</p>
+</section>
+
+<section>
+  <h2>For your project</h2>
+  <ul>
+    <li>Using an AI is allowed, and it is declared in the README.</li>
+    <li>Everything it wrote is revised by you: run the examples, read the interpreter, check every claim of your README.</li>
+    <li>Not being able to explain the core of your interpreter (semantic domains, environment, store, evaluation, functions) means not passing.</li>
+  </ul>
+  <p class="note">The instructions: <a href="https://vincenzoml.github.io/PLDW/project-2026/">vincenzoml.github.io/PLDW/project-2026</a> · NAIMA: <a href="https://naima-project.github.io/naima/">naima-project.github.io/naima</a></p>
+</section>
+
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/highlight/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/math/math.min.js"></script>
+<script src="assets/pldw.js"></script>
+</body>
+</html>
