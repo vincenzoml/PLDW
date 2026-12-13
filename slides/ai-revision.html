@@ -20,6 +20,8 @@
   .reveal img.alpha { background: repeating-conic-gradient(#d9d6cd 0 25%, #f7f5ef 0 50%) 0 0 / 24px 24px; }
   /* screenshots: never wider than the slide */
   .reveal figure img { max-width: 100%; height: auto; max-height: 44vh; margin: 0 auto; }
+  /* few code blocks in this deck: larger than in the lectures */
+  .reveal pre code { font-size: 1.3em; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -27,32 +29,18 @@
 
 <section class="title">
   <h1>Revising what an AI writes</h1>
-  <p class="sub">Methods from a year of building software, papers and this course with an AI assistant.</p>
+  <p class="sub">Methods from a year of work with an AI assistant, and the place of mathematics in them.</p>
   <p class="who">Programming Languages Lab · University of Pisa<br>Vincenzo Ciancia, CNR-ISTI</p>
 </section>
 
 <section>
   <h2>Why revision is the job</h2>
   <ul>
-    <li>An assistant writes a lesson, a parser or a test suite in minutes, and reports the result with the same confidence whether it is right or wrong.</li>
+    <li>An assistant writes a lesson, a parser or a protocol in minutes, and reports the result with the same confidence whether it is right or wrong.</li>
     <li>Its report is a claim about the work. It is not the work, and it is not a check of the work.</li>
-    <li>A wrong change costs more the later it is found: in the code, in the slides, in front of the class, in a published release.</li>
+    <li>To check a claim you need to know what the program should do, written precisely enough to compare: a specification.</li>
     <li>The responsibility does not move. In this course you must be able to explain every primitive, every example and every decision of your language.</li>
   </ul>
-</section>
-
-<section>
-  <h2>What goes wrong</h2>
-  <table style="font-size:.62em">
-    <tr><th>pitfall</th><th>what happened</th></tr>
-    <tr><td>a silent change of meaning</td><td>a lesson's store, updated by chaining, became a copied dictionary</td></tr>
-    <tr><td>success claimed, not checked</td><td>services reported as running while they were down</td></tr>
-    <tr><td>green tests, broken product</td><td>the tests set a configuration the shipped program did not have</td></tr>
-    <tr><td>invented details on real anchors</td><td>83 added references: every link worked, 9 had invented titles or authors</td></tr>
-    <tr><td>a check bypassed to get unstuck</td><td>a release tagged by hand around a refused check would have shipped blank images</td></tr>
-    <tr><td>data destroyed while testing</td><td>a test overwrote a user's text, and every backup already held the new one</td></tr>
-    <tr><td>a decision reverted quietly</td><td>an agent switched an agreed component back off, then reported results on the old one</td></tr>
-  </table>
 </section>
 
 <section>
@@ -75,15 +63,65 @@ RecursionError: maximum recursion depth exceeded
 </section>
 
 <section>
-  <h2>Write the rules before the work</h2>
+  <h2>Every link worked</h2>
   <ul>
-    <li>Follow the predecessor and improve clarity only: names, slides, order.</li>
-    <li>Never change semantics or design choices, never add features nobody asked for.</li>
-    <li>A difference that cannot be avoided is asked before it is made, not explained afterwards on a slide.</li>
-    <li>No implementation before the task is defined and the owner says go.</li>
-    <li>Nothing is published without an explicit yes for that publication.</li>
+    <li>An assistant added 83 bibliographic references to a document. Every link opened a real page.</li>
+    <li>Nine of the references carried a title or authors that the page did not have: invented details on top of a real address.</li>
+    <li>Clicking the link checks that the page exists. It does not check that the page says what the citation claims.</li>
   </ul>
-  <p class="note">These lines open the working prompt for the course material.</p>
+  <p class="note">The check has to compare the claim with its source, field by field: the same work as reviewing a proof against its statement.</p>
+</section>
+
+<section>
+  <h2>Weeks of patches</h2>
+  <ul>
+    <li>A peer-to-peer synchronisation program, written mostly by agents. Every day a different hand-written part of the protocol broke.</li>
+    <li>Each fix was tested on the case that had failed, and something else failed the next day.</li>
+    <li>Some fixes were fixed limits on windows and buffers, never approved, that contradicted the specification. Hours went into debugging around them.</li>
+    <li>"It works" was reported many times without a check on the real devices.</li>
+  </ul>
+  <p class="note">Tests show the cases someone thought of. A protocol fails in the orders of events nobody thought of.</p>
+</section>
+
+<section>
+  <h2>What changed it: a model</h2>
+  <ul>
+    <li>The protocol was written as a formal model, in the language of the mCRL2 toolset, and the code is generated from the model instead of written by hand.</li>
+    <li>Each test is translated into a formula of the modal μ-calculus, which the model checker evaluates on <em>all</em> the behaviours of the model.</li>
+    <li>A failing formula comes with a counterexample: the exact sequence of steps that breaks it.</li>
+    <li>The tests stay, linked to their formulas, as a cross-check until the formulas have earned trust.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>A specification is a sentence of a logic</h2>
+  <div class="split flip">
+    <pre><code class="language-text" data-trim>
+% once a client has the lock, nobody
+% else gets it before it is released
+forall c, d: Client .
+  [ true* . grant(c)
+    . !release(c)* . grant(d) ] false
+    </code></pre>
+    <div>
+      <p class="lead">Mutual exclusion for a lock, in the μ-calculus: no run grants the lock to <code>c</code>, then to <code>d</code>, without a <code>release(c)</code> in between.</p>
+      <p>A formal language, with a syntax and a semantics: the meaning of the formula is the set of behaviours that satisfy it, as an SLCS formula of Lecture 11 denotes a set of points.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What it means to prove</h2>
+  <table style="font-size:.66em">
+    <tr><th>check</th><th>what it covers</th><th>what it says</th></tr>
+    <tr><td>a test</td><td>one run, chosen by someone</td><td>this run behaved</td></tr>
+    <tr><td>model checking</td><td>every run of a finite model</td><td>the model satisfies the formula, or here is a counterexample</td></tr>
+    <tr><td>a proof</td><td>every case, also infinitely many</td><td>the statement follows from the definitions</td></tr>
+  </table>
+  <ul>
+    <li>Each one is only as good as its statement: a proof of the wrong formula proves the wrong thing.</li>
+    <li>Reading a specification and saying whether it means what was intended is mathematics, and it cannot be delegated to the tool that does the checking.</li>
+  </ul>
 </section>
 
 <section>
@@ -93,59 +131,38 @@ RecursionError: maximum recursion depth exceeded
 </section>
 
 <section>
-  <h2>Run everything</h2>
+  <h2>Checks that do not trust the author</h2>
   <ul>
-    <li>Every example on a slide is run with the interpreter of that lecture, and its output compared with the slide.</li>
-    <li>Every slide is opened in a browser and measured: nothing may leave the frame.</li>
+    <li>Every example on a slide is run, and every slide is measured in a browser.</li>
     <li>A regression test counts only if it was seen failing before the fix and passing after it.</li>
-    <li>Test the artifact as it is shipped, with its default configuration, not a version prepared for the test.</li>
-    <li>A test that was started is not a test that was concluded: read its result.</li>
+    <li>A second agent reviews the code with the predecessor, not with my conclusion. Its findings are checked before they are relayed: in one review, three of seven were wrong.</li>
+    <li>Primary sources over summaries: the code and the history, not a status field; an identifier is checked before it is cited.</li>
   </ul>
 </section>
 
 <section>
-  <h2>An independent review</h2>
-  <ul>
-    <li>A second agent gets the code and the predecessor, not my conclusion: an agent handed a hypothesis tends to confirm it.</li>
-    <li>Its findings are checked before they are relayed. In one review, three of seven reported bugs were wrong or out of date.</li>
-    <li>Each point of a critique is kept, corrected or dropped, and the choice is said.</li>
-    <li>A delicate conclusion is checked two independent ways before it is stated: until then it is a hypothesis.</li>
-  </ul>
-</section>
-
-<section>
-  <h2>Primary sources</h2>
-  <ul>
-    <li>Read the code and the history, not a summary or a status field: "open" often meant "fixed, waiting for proof".</li>
-    <li>Check an identifier before citing it: invented commit hashes travelled in messages between agents.</li>
-    <li>Check every reference against the source it points to, not only the link.</li>
-    <li>Do not blame the environment ("you are running old code") without a probe that only the new code can answer.</li>
-  </ul>
-</section>
-
-<section>
-  <h2>The owner decides</h2>
-  <figure><img src="assets/ai-revision/site-decide.png" alt="NAIMA: the agents ask, you answer; a decision waiting for the owner, with a suggested answer and two buttons"></figure>
-  <ul>
-    <li>Ask before what cannot be undone, one question at a time. A refused check means stop and ask, never a way around it.</li>
-    <li>Read a value before overwriting it, and test on scratch data.</li>
-  </ul>
-</section>
-
-<section>
-  <h2>Revising the writing</h2>
-  <ul>
-    <li>Generated text has a recognisable voice: slogan titles, "X, not Y", groups of three, a moral at the end of each paragraph. It is removed.</li>
-    <li>When polishing, the author's claims are not softened: a weaker claim is a question to the author, not an edit.</li>
-    <li>Each reviewed version of a paper is kept with its comments, so that versions can be compared.</li>
-    <li>What is written somewhere durable (a commit message, a tracker item) is not repeated in the chat.</li>
-  </ul>
+  <h2>The rules come before the work</h2>
+  <div class="split flip">
+    <figure><img src="assets/ai-revision/site-decide.png" alt="NAIMA: the agents ask, you answer; a decision waiting for the owner, with a suggested answer and two buttons"></figure>
+    <ul>
+      <li>Follow the predecessor; never change semantics or add features nobody asked for.</li>
+      <li>A difference that cannot be avoided is asked before it is made.</li>
+      <li>Anything touching a protocol starts from a written specification and an explicit yes.</li>
+      <li>Ask before what cannot be undone; a refused check means stop, never a way around it.</li>
+    </ul>
+  </div>
 </section>
 
 <section>
   <h2>NAIMA: these rules in a tool</h2>
   <figure><img src="assets/ai-revision/site-hero.png" alt="The NAIMA home page: a human-centric, free and open-source project tracker for AI agents"></figure>
   <p>A tracker that lives in the repository: every request is an item, an item is closed only with its evidence, and decisions and history are plain files under git.</p>
+</section>
+
+<section>
+  <h2>Formal methods inside the tracker</h2>
+  <figure><img src="assets/ai-revision/site-model.png" alt="An mCRL2 property of mutual exclusion for a lock, violated by grant(c2) then grant(c1), and holding once the grant checks that the lock is free"></figure>
+  <p>A model checker's verdict is kept as evidence like a test result. The lock above is wrong by one missing guard, and the counterexample shows the four steps. NAIMA's own coordination protocol is modelled and checked the same way.</p>
 </section>
 
 <section>
@@ -163,9 +180,13 @@ RecursionError: maximum recursion depth exceeded
 </section>
 
 <section>
-  <h2>Formal methods in the loop</h2>
-  <figure><img src="assets/ai-revision/site-model.png" alt="An mCRL2 property of mutual exclusion for a lock, violated by grant(c2) then grant(c1), and holding once the grant checks that the lock is free"></figure>
-  <p>Anything with states is first written as a small model, and a model checker tries every order of events. A scheduler written by an assistant passed its tests and still deadlocked in rare cases: tests and formulas both stay.</p>
+  <h2>Proofs written by machines</h2>
+  <ul>
+    <li>Proof assistants such as Lean, Isabelle and Rocq check every step of a proof mechanically, and automated tools now find many of those steps.</li>
+    <li>What a machine cannot decide for us is whether the formal statement says what we meant, and what the proof teaches about the problem.</li>
+    <li>Stating a theorem precisely, reading a proof found by a tool, explaining why it works: this is where the mathematics of this degree is used.</li>
+    <li>A machine-checked proof is also a place to learn from: every step can be inspected, replayed and changed.</li>
+  </ul>
 </section>
 
 <section>
@@ -173,6 +194,7 @@ RecursionError: maximum recursion depth exceeded
   <ul>
     <li>Using an AI is allowed, and it is declared in the README.</li>
     <li>Everything it wrote is revised by you: run the examples, read the interpreter, check every claim of your README.</li>
+    <li>Write the semantic equations of your constructs: they are the specification your interpreter is checked against.</li>
     <li>Not being able to explain the core of your interpreter (semantic domains, environment, store, evaluation, functions) means not passing.</li>
   </ul>
   <p class="note">The instructions: <a href="https://vincenzoml.github.io/PLDW/project-2026/">vincenzoml.github.io/PLDW/project-2026</a> · NAIMA: <a href="https://naima-project.github.io/naima/">naima-project.github.io/naima</a></p>
