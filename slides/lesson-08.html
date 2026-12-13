@@ -29,62 +29,6 @@
   <p class="who">Programming Languages Lab · University of Pisa<br>Vincenzo Ciancia, CNR-ISTI<br><a href="mailto:vincenzo.ciancia@isti.cnr.it">vincenzo.ciancia@isti.cnr.it</a> · <a href="https://github.com/vincenzoml/PLDW">github.com/vincenzoml/PLDW</a></p>
 </section>
 
-<!-- ================================================================ exercises of lecture 7 -->
-
-<section class="part">
-  <p class="kicker">Lecture 7, exercises 2 and 5</p>
-  <h2><code>and</code> that stops early, and a store that does not recurse</h2>
-</section>
-
-<section>
-  <h2>Exercise 2 · <code>and</code> and <code>or</code> that stop early</h2>
-  <div class="split flip">
-    <pre><code class="language-python" data-trim>
-@dataclass(frozen=True)
-class And:
-    left: Expression
-    right: Expression
-
-case And(left, right):    # if left then right else false
-    if evaluate_condition(left, env, state):
-        return evaluate_condition(right, env, state)
-    return False
-case Or(left, right):     # if left then true else right
-    if evaluate_condition(left, env, state):
-        return True
-    return evaluate_condition(right, env, state)
-    </code></pre>
-    <div>
-      <p class="lead">An operator gets its arguments already computed. <code>And</code> gets them as expressions, and decides whether to compute the second.</p>
-      <p>What they share with <code>if</code>: they are <code>if</code>s. <code>a and b</code> is <code>if a then b else false</code>.</p>
-      <pre class="out"><code class="language-text" data-trim>
-print false and (1 / 0 == 0)       false
-      </code></pre>
-    </div>
-  </div>
-</section>
-
-<section>
-  <h2>Exercise 5 · A store that does not recurse</h2>
-  <div class="split flip">
-    <pre><code class="language-python" data-trim>
-@dataclass(frozen=True)
-class State:
-    cells: dict[int, MVal]   # never changed: update copies it
-    next_loc: int
-
-def update(state: State, loc: Loc, value: MVal) -&gt; State:
-    return State(cells={**state.cells, loc.address: value},
-                 next_loc=state.next_loc)
-    </code></pre>
-    <div>
-      <p class="lead">Each update makes a new dictionary, and the old state is untouched, as with the store as a function.</p>
-      <p>Reading a location is one step, however many updates came before: the loop of three thousand iterations prints 0.</p>
-      <p class="note">Exercises 1, 2, 3 and 5 together are in <a href="https://github.com/vincenzoml/PLDW/blob/main/code/lesson-07/solutions.py"><code>code/lesson-07/solutions.py</code></a>.</p>
-    </div>
-  </div>
-</section>
-
 <!-- ================================================================ motivation -->
 
 <section class="part">
