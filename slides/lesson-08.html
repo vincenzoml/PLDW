@@ -423,18 +423,18 @@ print f(0)
 </section>
 
 <section>
-  <h2>2. Why <code>fact</code> is not found</h2>
-  <p>Call \( \rho_0 \) the environment just before the declaration. It has no <code>fact</code>.</p>
-  <ol>
-    <li><code>function fact(n) = …</code> builds the closure \( c = \langle \mathtt{fact}, n, e, \rho_0\rangle \) and gives \( \rho_1 = \rho_0[\mathtt{fact} \mapsto c] \).</li>
-    <li><code>print fact(5)</code> runs in \( \rho_1 \): <code>fact</code> is there, so the call starts.</li>
-    <li>The body runs in the environment <em>of the closure</em> plus the parameter: \( \rho_0[n \mapsto 5] \). Static scoping, as decided.</li>
-    <li>The body reaches <code>fact(n - 1)</code> and looks <code>fact</code> up in \( \rho_0[n \mapsto 5] \). It is not there.</li>
-  </ol>
+  <h2>2. <code>fact</code> cannot see itself</h2>
+  <p class="lead">The body of <code>fact</code> calls <code>fact</code>. A call runs the body in the environment saved in the closure, and that environment was saved <em>before</em> <code>fact</code> was declared.</p>
+  <table style="font-size:.9em;margin-bottom:.8em">
+    <tr><th>when</th><th>environment</th></tr>
+    <tr><td>before <code>function fact(n) = …</code></td><td>empty: the closure saves this one</td></tr>
+    <tr><td>after it</td><td><code>fact</code> ↦ the closure</td></tr>
+    <tr><td>inside <code>fact(5)</code></td><td>the saved one, plus <code>n</code> ↦ 5: no <code>fact</code></td></tr>
+  </table>
+  <p>So <code>print fact(5)</code> finds <code>fact</code> and starts the call, and then <code>fact(n - 1)</code>, inside the body, does not find it:</p>
   <pre class="out"><code class="language-text" data-trim>
 Undefined identifier: fact
   </code></pre>
-  <p class="note">\( c \) cannot simply contain \( \rho_1 \): \( \rho_1 \) is built from \( c \), so \( c \) would have to exist before itself.</p>
 </section>
 
 <section>
@@ -446,8 +446,8 @@ call_env = bind(closure.env, function.name, closure)  # now
   <p class="formula">\( ⟦f(e_1, \dots, e_n)⟧(\rho, \sigma) = ⟦e⟧\big(\rho_f[f \mapsto \rho(f)][x_i \mapsto ⟦e_i⟧(\rho, \sigma)],\ \sigma\big) \)</p>
   <p class="lead">Before binding the parameters, the call binds the name of the function to the closure being called: the new \( f \mapsto \rho(f) \) in the equation. This is where the \( f \) in the closure is used.</p>
   <ul>
-    <li><code>fact(5)</code> runs its body in \( \rho_0[\mathtt{fact} \mapsto c][n \mapsto 5] \). Now <code>fact(n - 1)</code> finds \( c \).</li>
-    <li><code>fact(4)</code> starts again from \( \rho_0 \): \( \rho_0[\mathtt{fact} \mapsto c][n \mapsto 4] \). The \( n \) of the caller is not touched.</li>
+    <li>Inside <code>fact(5)</code> the environment is now the saved one, plus <code>fact</code> ↦ the closure, plus <code>n</code> ↦ 5. So <code>fact(n - 1)</code> finds <code>fact</code>.</li>
+    <li><code>fact(4)</code> starts again from the saved environment: <code>fact</code> ↦ the closure, <code>n</code> ↦ 4. The <code>n</code> of the caller is not touched.</li>
     <li>…down to <code>fact(0)</code>, where the <code>if</code> takes the <code>then</code> branch and gives 1. The pending multiplications then complete: 120.</li>
   </ul>
   <p class="note">The closure never changes. Each call puts the name back, one level deeper.</p>
@@ -457,7 +457,7 @@ call_env = bind(closure.env, function.name, closure)  # now
   <h2>Other ways to get the same result</h2>
   <ul>
     <li><strong>Look <code>fact</code> up where it is called.</strong> At the call, the caller's environment does contain <code>fact</code>. But that is dynamic scoping for function names: what the body means would depend on where it is called, which is what we rejected for variables.</li>
-    <li><strong>Build an environment that contains itself.</strong> Make \( c \) contain an environment that contains \( c \). Scheme's <code>letrec</code> and OCaml's <code>let rec</code> do this. In our Python it is possible, and hard to read.</li>
+    <li><strong>Build an environment that contains itself.</strong> Make the closure contain an environment that contains the closure itself. Scheme's <code>letrec</code> and OCaml's <code>let rec</code> do this. In our Python it is possible, and hard to read.</li>
   </ul>
   <p>We take the one line: same result for a single function, and the environment stays a plain chain of bindings.</p>
 </section>
