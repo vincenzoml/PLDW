@@ -32,6 +32,7 @@ Lectures appear here as they are taught.
 
 ## Project
 
+- [`project-2026/`](project-2026/README.md) — this year's project instructions (academic year 2026/2027, in Italian): the domain, the examples, the README, the oral with slides and a demo, and the evaluation criteria. Online: <https://vincenzoml.github.io/PLDW/project-2026/>
 - [`project-2025/`](project-2025/README.md) — last year's project instructions (2025 edition, in Italian), for reference. Online: <https://vincenzoml.github.io/PLDW/project-2025/>
 
 ## Slides
