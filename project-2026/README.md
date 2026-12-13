@@ -35,6 +35,8 @@ La scelta del dominio applicativo è parte importante del progetto: da essa dipe
 
 - **Manipolazione di testi**: Sviluppare un linguaggio per operazioni su testo che includa concatenazione, sostituzione di stringhe per espressioni, ripetizione k volte e altre operazioni. La valutazione produce il testo finale.
 
+- **Altro**: qualunque altro argomento legato a matematica, informatica o produzione di contenuti, scelto dai candidati.
+
 **In alternativa**, il progetto può essere legato al programma visto nella parte teorica del corso: ad esempio implementare un model checker, un linguaggio di processi interattivi, o argomenti più teorici. In questo caso va discusso prima con il docente.
 
 ### 2. Requisiti
@@ -44,8 +46,8 @@ L'implementazione del DSL deve includere:
 - **Domini Semantici**: tipi appropriati per i valori del dominio, per l'ambiente e per lo store
 - **Interprete**: un interprete basato su ambienti che valuti i programmi DSL a partire dall'AST
 - **Operatori di dominio**: in quantità e varietà sufficienti a scrivere esempi significativi
-- **Programmi di Esempio**: almeno tre programmi di esempio nel DSL, di cui almeno uno con iterazione o ricorsione
-- **Visualizzazione o interazione**: una presentazione dei risultati all'utente
+- **Programmi di Esempio**: vari programmi di esempio nel DSL, anche comprendenti iterazione o ricorsione
+- **Visualizzazione o interazione**: un modo di presentare i risultati all'utente. Il codice della visualizzazione non è oggetto di valutazione puntuale: interessa come il progetto riesce a rappresentare il dominio e a rendere comprensibili gli operatori
 
 ### 3. Esempi
 
@@ -55,7 +57,11 @@ Gli esempi devono essere significativi, non solo "utili": devono mostrare cosa i
 
 - I progetti si svolgono preferibilmente in coppia, ma possono essere svolti anche individualmente.
 - Il codice deve essere ben documentato con spiegazioni chiare delle decisioni di progettazione, anche se non si richiede di commentare il codice riga per riga (anzi, si sconsiglia di farlo).
-- Includere un file README.md scritto a mano, chiaro e semplice, di 2-3 pagine al massimo, che descriva il dominio, gli operatori di dominio, le scelte implementative, gli esempi e la visualizzazione o interazione con l'utente.
+- Includere un file README.md scritto a mano, chiaro e semplice, di 2-3 pagine al massimo, che descriva il dominio, gli operatori di dominio, le scelte implementative, gli esempi, la visualizzazione o interazione con l'utente, e l'eventuale uso dell'AI.
+
+## Uso dell'Intelligenza Artificiale
+
+L'uso di strumenti di intelligenza artificiale non è vietato, ma va dichiarato nel README, indicando per cosa sono stati usati. Il contenuto deve comunque essere revisionato dai candidati, che ne sono responsabili. Non essere in grado di spiegare il contenuto dell'interprete (domini semantici, ambiente, store, valutazione delle espressioni e dei comandi, funzioni) è motivo di bocciatura.
 
 ## Esame Orale
 
@@ -69,7 +75,8 @@ Per superare l'esame sono necessari:
 
 - **Correttezza**: i costrutti del linguaggio fanno quello che devono
 - **Aderenza ai principi e alla base matematica del corso**
-- **README**: scritto a mano, chiaro e semplice, come descritto sopra
+- **README**: scritto a mano, chiaro e semplice, come descritto sopra, con la dichiarazione dell'uso dell'AI
+- **Saper spiegare l'interprete**: domini semantici, ambiente, store, valutazione, funzioni
 
 Bug o errori semplici non sono motivo di bocciatura.
 
@@ -80,7 +87,7 @@ Il voto è determinato da:
 - chiarezza della documentazione e del README
 - completezza degli esempi rispetto alle funzionalità del linguaggio (gli esempi devono contenere anche iterazione o ricorsione)
 - quantità e varietà degli operatori
-- visualizzazione o interazione con l'utente
+- come la visualizzazione o l'interazione rappresenta il dominio e rende comprensibili gli operatori
 - qualità della presentazione orale
 
 La valutazione non segue un punteggio per voce, ma è un giudizio complessivo: prima si verifica che il progetto sia corretto e aderente ai principi del corso, poi si valuta quanto il linguaggio sia completo e usabile nel suo dominio, e quanto bene sia documentato e presentato.
