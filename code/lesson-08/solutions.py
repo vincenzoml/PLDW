@@ -3,13 +3,23 @@
 Exercise 1: mutual recursion. `function f(..) = .. and g(..) = ..` declares a
 group of functions; at each call, every name of the group is bound again, as
 functions.py does for the one name of a function.
+The other way, function names looked up in the caller's environment, is
+dynamic scoping for function names. It costs static scoping: in
+
+    function f() = 1; function g() = f(); function f() = 2; print g()
+
+this interpreter prints 1, the f that g saw when it was written; looking f up
+in the caller's environment prints 2, the f in force where g is called.
 
 Exercise 3: call by name. A parameter is bound to its argument, not computed,
 together with the caller's environment: a Thunk. It is computed each time the
-body uses it, in the store of that moment.
+body uses it, in the store of that moment. With memoisation (MEMOISE), the
+first use writes the value in the thunk and the next ones read it. Expressions
+do not change the store, so the results are the same: only the work changes.
 
-Exercise 4: the host's stack. A recursion too deep for Python is reported as
-an error of our language, not as a Python RecursionError.
+Exercise 4: the host's stack. A recursion too deep for Python, even with the
+limit raised in Lecture 7, is reported as an error of our language, not as a
+Python RecursionError.
 
 The AST and the domains are imported from functions.py. Run with
 `python3 solutions.py`.
@@ -172,6 +182,19 @@ class Thunk:
     env: Environment  # the caller's: the argument was written there
 
 
+MEMOISE = True  # part 2 of exercise 3: False gives plain call by name
+
+
+@dataclass
+class MemoThunk:
+    """A thunk computed at most once: the only object of the interpreter that
+    changes, when its first use writes the value in it."""
+
+    expr: Expression
+    env: Environment
+    value: EVal | None = None
+
+
 def evaluate(ast: Expression, env: Environment, state: State) -> EVal:
     match ast:
         case Number(value) | Bool(value):
@@ -184,6 +207,10 @@ def evaluate(ast: Expression, env: Environment, state: State) -> EVal:
                     return value
                 case Thunk(expr, thunk_env):  # exercise 3: computed now, at each use
                     return evaluate(expr, thunk_env, state)
+                case MemoThunk() as thunk:  # exercise 3, part 2: computed at the first use
+                    if thunk.value is None:
+                        thunk.value = evaluate(thunk.expr, thunk.env, state)
+                    return thunk.value
                 case _:
                     raise ValueError(f"{name} is not a value")
         case Apply(op, args):
@@ -214,7 +241,8 @@ def evaluate(ast: Expression, env: Environment, state: State) -> EVal:
             for other in closure.group:  # exercise 1: the whole group, not only name
                 call_env = bind(call_env, other.name, Closure(other, closure.env, closure.group))
             for param, arg in zip(function.params, args):
-                call_env = bind(call_env, param, Thunk(arg, env))  # exercise 3
+                thunk = MemoThunk(arg, env) if MEMOISE else Thunk(arg, env)
+                call_env = bind(call_env, param, thunk)  # exercise 3
             return evaluate(function.body, call_env, state)
 
 
@@ -290,12 +318,16 @@ if __name__ == "__main__":
         "function even(n) = if n == 0 then true else odd(n - 1) endif "
         "and odd(n) = if n == 0 then false else even(n - 1) endif; print even(10); print odd(7)",
         "function fact(n) = if n == 0 then 1 else n * fact(n - 1) endif; print fact(5)",
+        "function f() = 1; function g() = f(); function f() = 2; print g()",
         # exercise 3
         "function f(x) = 0; print f(1 / 0)",
         "function twice(x) = x + x; var n = 1; print twice(n * 10)",
         "var k = 1; function f(x) = let k = 100 in x; print f(k)",
+        # exercise 3, part 2: twenty additions with memoisation, a million without
+        "function d(x) = x + x; print "
+        + "d(" * 20 + "1" + ")" * 20,
         # exercise 4
-        "function count(n) = if n == 0 then 0 else 1 + count(n - 1) endif; print count(1000)",
+        "function count(n) = if n == 0 then 0 else 1 + count(n - 1) endif; print count(1000000)",
     ]:
         print(f"\n{src}")
         try:
