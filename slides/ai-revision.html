@@ -57,7 +57,6 @@ var a = 0; var n = 3000;
 while n &gt; 0 do n &lt;- n - 1 done; print a
 RecursionError: maximum recursion depth exceeded
       </code></pre>
-      <p>Found by an independent review and by running every example of the slides.</p>
     </div>
   </div>
 </section>
@@ -145,82 +144,44 @@ forall c, d: Client .
 </section>
 
 <section>
-  <h2>Famous cases, with and without a check</h2>
-  <table style="font-size:.6em">
-    <tr><th>year</th><th>case</th><th>what happened</th></tr>
-    <tr><td>1994</td><td>Pentium FDIV</td><td>missing entries in a division table gave wrong results in rare cases; Intel took a charge of about 475 million dollars, then invested in formal verification of its floating point</td></tr>
-    <tr><td>1996</td><td>Ariane 5, flight 501</td><td>code reused from Ariane 4 converted a 64-bit float to a 16-bit integer and overflowed; the rocket was destroyed 37 seconds after launch</td></tr>
-    <tr><td>2009</td><td>seL4</td><td>an operating system kernel with a machine-checked proof, in Isabelle/HOL, that its code implements its specification</td></tr>
-    <tr><td>2015</td><td>Amazon Web Services</td><td>engineers report that TLA+ models found subtle bugs in designs such as DynamoDB, with traces of tens of steps that no test had reached</td></tr>
-  </table>
-</section>
-
-<section>
-  <h2>A claim is not evidence</h2>
-  <figure><img src="assets/ai-revision/site-evidence.png" alt="NAIMA's ranking of evidence: you saw it yourself, something kept, the live state, before and after, and the code looks right, which is not evidence"></figure>
-  <p>"Done", "fixed", "published" are accepted when a check made after the change shows them, on the real thing. "The code looks right" does not count.</p>
-</section>
-
-<section>
-  <h2>Checks that do not trust the author</h2>
-  <ul>
-    <li>Every example on a slide is run, and every slide is measured in a browser.</li>
-    <li>A regression test counts only if it was seen failing before the fix and passing after it.</li>
-    <li>A second agent reviews the code with the predecessor, not with my conclusion. Its findings are checked before they are relayed: in one review, three of seven were wrong.</li>
-    <li>Primary sources over summaries: the code and the history, not a status field; an identifier is checked before it is cited.</li>
-  </ul>
-</section>
-
-<section>
-  <h2>The rules come before the work</h2>
-  <div class="split flip">
-    <figure><img src="assets/ai-revision/site-decide.png" alt="NAIMA: the agents ask, you answer; a decision waiting for the owner, with a suggested answer and two buttons"></figure>
-    <ul>
-      <li>Follow the predecessor; never change semantics or add features nobody asked for.</li>
-      <li>A difference that cannot be avoided is asked before it is made.</li>
-      <li>Anything touching a protocol starts from a written specification and an explicit yes.</li>
-      <li>Ask before what cannot be undone; a refused check means stop, never a way around it.</li>
-    </ul>
-  </div>
-</section>
-
-<section>
-  <h2>NAIMA: these rules in a tool</h2>
-  <figure><img src="assets/ai-revision/site-hero.png" alt="The NAIMA home page: a human-centric, free and open-source project tracker for AI agents"></figure>
-  <p>A tracker that lives in the repository: every request is an item, an item is closed only with its evidence, and decisions and history are plain files under git.</p>
-</section>
-
-<section>
-  <h2>Formal methods inside the tracker</h2>
-  <figure><img src="assets/ai-revision/site-model.png" alt="An mCRL2 property of mutual exclusion for a lock, violated by grant(c2) then grant(c1), and holding once the grant checks that the lock is free"></figure>
-  <p>A model checker's verdict is kept as evidence like a test result. The lock above is wrong by one missing guard, and the counterexample shows the four steps. NAIMA's own coordination protocol is modelled and checked the same way.</p>
-</section>
-
-<section>
-  <h2>The owner's window</h2>
-  <div class="split flip">
-    <figure><img src="assets/ai-revision/ui-home.png" alt="The NAIMA dashboard: progress towards a release, items left, items in the agents' hands, and the things that need the owner"></figure>
+  <h2>Two failures that a check would have caught</h2>
+  <div class="split">
     <div>
-      <p class="lead"><code>naima ui</code> shows the work of the agents and what waits for the owner.</p>
-      <ul>
-        <li>Fixed, resolved and closed are three states; whoever fixes an item does not close it.</li>
-        <li>A proof expires when the code it ran on changes.</li>
-      </ul>
+      <p class="lead">1994, the Pentium division bug</p>
+      <p>The Pentium divided with a table of 1066 entries. Five entries held 0 instead of 2, so a few divisions came out wrong from the fourth significant digit: 4195835 / 3145727 gave 1.333739 instead of 1.333820.</p>
+      <p>A mathematics professor, Thomas Nicely, found it while computing sums over twin primes. Intel replaced the chips at a cost of about 475 million dollars, and from then on verified its floating-point units with theorem provers.</p>
+    </div>
+    <div>
+      <p class="lead">1996, Ariane 5, flight 501</p>
+      <p>The guidance software was reused from Ariane 4. One instruction converted a horizontal velocity from a 64-bit float to a 16-bit integer. On Ariane 4 the value always fitted; Ariane 5 was faster, and it did not.</p>
+      <p>The conversion raised an error, the guidance computer and its identical backup both stopped, and the rocket broke up about 40 seconds after launch. That code was not even needed once the rocket had left the pad.</p>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Harnesses in mathematics</h2>
-  <table style="font-size:.6em">
-    <tr><th>year</th><th>work</th><th>the check</th></tr>
-    <tr><td>2020–22</td><td>Liquid Tensor Experiment: a theorem of Clausen and Scholze, formalised at Scholze's request</td><td>Lean and its library mathlib</td></tr>
-    <tr><td>2023</td><td>FunSearch: new large cap sets, found by programs that a language model proposed</td><td>an evaluator that scores each program</td></tr>
-    <tr><td>2024</td><td>AlphaProof and AlphaGeometry 2: silver-medal level at the International Mathematical Olympiad</td><td>proofs checked in Lean</td></tr>
-    <tr><td>2024</td><td>Equational Theories Project: about 22 million implications between laws of magmas, settled together</td><td>automated provers, results checked in Lean</td></tr>
-    <tr><td>2025</td><td>AlphaEvolve: 4×4 complex matrices multiplied with 48 multiplications, one fewer than Strassen's method</td><td>an evaluator that checks and measures each candidate</td></tr>
-  </table>
-  <p class="note">In each case the generator could be wrong; the check is what made the result mathematics.</p>
+  <h2>Two systems checked against a specification</h2>
+  <div class="split">
+    <div>
+      <p class="lead">2009, the seL4 kernel</p>
+      <p>A team in Sydney wrote an operating system kernel, about 8,700 lines of C, and proved in the proof assistant Isabelle/HOL that the C code does exactly what its mathematical specification says.</p>
+      <p>The proof is about 200,000 lines, and every line is checked by the machine. The kernel is now used in defence and aviation systems.</p>
+    </div>
+    <div>
+      <p class="lead">2015, Amazon Web Services</p>
+      <p>Amazon engineers described how they write the designs of their storage systems (S3, DynamoDB) as models in TLA+, a specification language based on logic, before writing code.</p>
+      <p>The model checker found bugs that needed 35 steps in a precise order to show up: design reviews, code reviews and tests had all missed them, and one of them could lose data.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Harnesses you can look at</h2>
+  <ul>
+    <li><strong>Continuous integration.</strong> On GitHub, a change to a project is merged only when the project's tests and checks pass on a clean machine. The harness that existed before AI: it does not trust the author either.</li>
+    <li><strong>SWE-bench</strong> (Princeton, 2023). About 2,300 real issues from 12 Python projects. A model's patch counts as a solution only if the tests written with the real fix now pass and the old tests still pass.</li>
+    <li><strong>Claude Code</strong>, the assistant used for this course. It asks permission before running commands or editing files, and hooks run the owner's checks at fixed points, for example before every command.</li>
+  </ul>
 </section>
 
 <section>
@@ -245,6 +206,108 @@ forall c, d: Client .
     <li>What a machine cannot decide for us is whether the formal statement says what we meant, and what the proof teaches about the problem.</li>
     <li>Stating a theorem precisely, reading a proof found by a tool, explaining why it works: this is where the mathematics of this degree is used.</li>
     <li>A machine-checked proof is also a place to learn from: every step can be inspected, replayed and changed.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>If a machine proved the Riemann hypothesis</h2>
+  <ul>
+    <li>Riemann stated it in 1859: the non-trivial zeros of the zeta function all have real part 1/2. Hundreds of theorems on prime numbers start with "assuming the Riemann hypothesis".</li>
+    <li>Suppose a program found a proof of a million lines, checked in Lean. We would know it is true. We might not know why.</li>
+    <li>The four colour theorem was proved by computer in 1976, and checked in Coq in 2005. Mathematicians accepted it and kept looking for a proof that explains it.</li>
+    <li>A proof is also where new methods come from: those invented to attack an open problem often matter more than its answer. To advance abstract mathematics someone has to read proofs, learn from them, and build on them.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The rules come before the work</h2>
+  <ul>
+    <li>Follow the predecessor; never change semantics or add features nobody asked for.</li>
+    <li>A difference that cannot be avoided is asked before it is made.</li>
+    <li>Anything touching a protocol starts from a written specification and an explicit yes.</li>
+    <li>Ask before what cannot be undone; a refused check means stop, never a way around it.</li>
+  </ul>
+  <p class="note">The next slides show a tool built around these rules.</p>
+</section>
+
+<section>
+  <h2>NAIMA: these rules in a tool</h2>
+  <figure><img src="assets/ai-revision/site-hero.png" alt="The NAIMA home page: a human-centric, free and open-source project tracker for AI agents"></figure>
+  <p>A tracker that lives in the repository: every request is an item, an item is closed only with its evidence, and decisions and history are plain files under git.</p>
+</section>
+
+<section>
+  <h2>The owner's window</h2>
+  <div class="split flip">
+    <figure><img src="assets/ai-revision/ui-home.png" alt="The NAIMA dashboard: progress towards a release, items left, items in the agents' hands, and the things that need the owner"></figure>
+    <div>
+      <p class="lead"><code>naima ui</code> shows the work of the agents and what waits for the owner.</p>
+      <ul>
+        <li>Fixed, resolved and closed are three states; whoever fixes an item does not close it.</li>
+        <li>A proof expires when the code it ran on changes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The Models tab</h2>
+  <figure><img src="assets/ai-revision/models-claims.png" alt="NAIMA's Models tab on the claim protocol: on the left the path taken, claim then commit then claim; on the right what happened and the steps the model allows now, grouped by action; below, paths, bookmarks and counterexamples found by checking"></figure>
+  <p>Every mCRL2 model of the project can be played step by step: <em>the path</em> taken so far, <em>what happened</em> and <em>what can happen now</em>, saved runs, and the <em>properties</em>, checked by mCRL2. A property that fails leaves its counterexample here, to replay one step at a time.</p>
+</section>
+
+<section>
+  <h2>Formal methods inside the tracker</h2>
+  <figure><img src="assets/ai-revision/site-model.png" alt="An mCRL2 property of mutual exclusion for a lock, violated by grant(c2) then grant(c1), and holding once the grant checks that the lock is free"></figure>
+  <p>A model checker's verdict is kept as evidence like a test result. The lock above is wrong by one missing guard, and the counterexample shows the four steps. NAIMA's own coordination protocol is modelled and checked the same way.</p>
+</section>
+
+<section>
+  <h2>A user interface made of state machines</h2>
+  <div class="split flip">
+    <figure><img src="assets/ai-revision/ui-tab-list.png" alt="NAIMA's UI tab: the app as a whole, and 31 parts of the app, each a small machine checked on its own, with a one-line description"></figure>
+    <div>
+      <p class="lead">NAIMA's interface is written in Svelte, and all its logic is in state machines.</p>
+      <ul>
+        <li>Each part of the app (the calendar, the item buttons, the diary) is a small machine, modelled in mCRL2 and checked on its own.</li>
+        <li>The code of each machine, in TypeScript and Svelte, is generated from its model by naima-codegen. Nobody writes it by hand.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>One step of the model, from model to app</h2>
+  <div class="stack">
+    <pre><code class="language-text" data-trim>
+% the model (mCRL2): from the past or a goal, the person goes back to live
++ (moment != LIVE || line != pline(0)) ->
+    c_live . Core(moment = LIVE, at = commit(0), aim = goal(0), line = pline(0), due = true)
+
+% a property (μ-calculus): after picking a commit, Live is always one step away
+[true* . (exists c: Commit . select(c)) . (!live)*] &lt;(reload || visit)* . live&gt; true
+    </code></pre>
+    <pre><code class="language-javascript" data-trim>
+// the app (Svelte): Escape goes back to today, through the generated machine
+if (e.key === "Escape" &amp;&amp; !isLive()) shell.live();   // false if the model forbids it now
+    </code></pre>
+  </div>
+  <p class="note">The property is simplified for the slide. The app can only ask the machine for a step; the model decides whether it happens.</p>
+</section>
+
+<section>
+  <h2>Using the model of the UI</h2>
+  <figure><img src="assets/ai-revision/ui-tab-app.png" alt="NAIMA's UI tab on the whole app: on the left the real app, live; on the right the path of the machine and the steps it allows now, such as going to each screen"></figure>
+  <p>The UI tab steps the app's own machine and shows the <em>real</em> app in each state. A click in the app is added to the path as a step; when the app asks for a step the model refuses, the tab shows the disagreement: a path the app has and the model does not.</p>
+</section>
+
+<section>
+  <h2>Formalising languages, and their explanations</h2>
+  <ul>
+    <li>In the Models tab every formal step comes with a sentence written by an agent: <code>select(commit(0))</code> is shown as "The person picks a commit on the commit map. The screens show the project as it was then."</li>
+    <li>The step has a semantics, checked by mCRL2. The sentence does not: nothing yet checks that it says what the step does.</li>
+    <li>Agents now write the models, the properties and the explanations. The time has come to define these languages precisely: models, properties, and also the language of their explanations, so that each one can be checked against the others.</li>
+    <li>That is the work of this course: syntax, semantic domains, and an interpreter that gives every sentence a meaning.</li>
   </ul>
 </section>
 
