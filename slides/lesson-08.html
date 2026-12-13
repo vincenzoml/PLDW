@@ -188,12 +188,15 @@ f is not a value
   <h2>Declaring runs nothing</h2>
   <div class="stack">
     <pre><code class="language-python" data-trim>
-case FunctionDecl(name):
-    return bind(env, name, Closure(command, env)), state
+def execute(command, env, state):
+    match command:
+        ...
+        case FunctionDecl(name):
+            return bind(env, name, Closure(command, env)), state
     </code></pre>
     <div>
       <p class="formula">\( ⟦\mathtt{function}\ f(\bar{x}) = e⟧(\rho, \sigma) = \big(\rho[f \mapsto \langle f, \bar{x}, e, \rho\rangle],\ \sigma\big) \)</p>
-      <p class="lead">The parameters and the body are not looked at now: the closure keeps the whole declaration, and reads it at each call. The store is returned unchanged.</p>
+      <p class="lead"><code>command</code> is the node of the AST being executed, here the whole <code>FunctionDecl</code>: name, parameters and body. The closure keeps it as it is, with the environment, and reads parameters and body at each call. The store is returned unchanged.</p>
       <p class="note">Closer to <code>let</code> than to <code>var</code>. It is a command only so that the commands after it can see it.</p>
     </div>
   </div>
