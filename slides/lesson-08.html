@@ -511,6 +511,84 @@ execute:   FunctionDecl
   <p>Your language will have such a list too, and you will be asked for it.</p>
 </section>
 
+<!-- ================================================================ the course -->
+
+<section class="part">
+  <p class="kicker">Looking back</p>
+  <h2>The course, as one interpreter</h2>
+</section>
+
+<section>
+  <h2>From text to meaning</h2>
+  <table style="font-size:.7em">
+    <tr><td>Lecture 0</td><td>why build a language: formal languages, symbolic and neural AI, and a language for brain tumour delineation</td></tr>
+    <tr><td>Lecture 1</td><td>what a language is made of: syntax and semantics, interpreters and compilers, concrete and abstract syntax; the Python we need</td></tr>
+    <tr><td>Lecture 2</td><td>dataclasses, unions, structural pattern matching: the shape of an AST</td></tr>
+    <tr><td>Lecture 3</td><td>the calculator by hand, then Lark: text → tree → value</td></tr>
+  </table>
+  <p class="note">Every lecture after this one changes the last step only: what a tree means.</p>
+</section>
+
+<section>
+  <h2>The interpreter, as one thing</h2>
+  <table style="font-size:.66em">
+    <tr><td>Lecture 4</td><td>semantic domains; operators become an <strong>environment</strong>, a function from names</td><td class="muted">why a closure is one dataclass</td></tr>
+    <tr><td>Lecture 5</td><td><code>let</code>; names mean what they meant where they were written</td><td class="muted">static scoping</td></tr>
+    <tr><td>Lecture 6</td><td>the <strong>environment</strong> binds names, the <strong>store</strong> holds values; commands change one, expressions read the other</td><td class="muted">why the store is not captured</td></tr>
+    <tr><td>Lecture 7</td><td>typed operators, <code>if</code>, <code>while</code> as its equation; blocks make the store a stack</td><td class="muted">why a closure cannot escape</td></tr>
+    <tr><td>Lecture 8</td><td>functions and closures</td><td class="muted">every earlier decision was load-bearing</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>The domains, at the end</h2>
+  <div class="split">
+    <div>
+      <p class="formula">\( \mathit{EVal} = \mathbb{Z} + \mathbb{B} \qquad \mathit{MVal} = \mathit{EVal} \)</p>
+      <p class="formula">\( \mathit{DVal} = \mathit{EVal} + \mathit{Op} + \mathit{Loc} + \mathit{Closure} \)</p>
+      <p class="formula">\( \mathit{Env} = \mathit{Name} \to \mathit{DVal} \)</p>
+      <p class="formula">\( \mathit{Store} = \mathit{Loc} \to \mathit{MVal} \)</p>
+      <p class="formula">\( ⟦e⟧ : \mathit{Env} \times \mathit{Store} \to \mathit{EVal} \)</p>
+      <p class="formula">\( ⟦c⟧ : \mathit{Env} \times \mathit{Store} \to \mathit{Env} \times \mathit{Store} \)</p>
+    </div>
+    <div>
+      <p class="lead">What an expression produces, what a location holds, what a name stands for: three different sets, and the differences are the design.</p>
+      <p>Expressions read the store; commands return a new environment and a new store.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The decisions of the course</h2>
+  <table style="font-size:.64em">
+    <tr><th>decision</th><th>alternative</th><th>lecture</th></tr>
+    <tr><td>the environment is a function</td><td>a dictionary</td><td>4</td></tr>
+    <tr><td>static scoping</td><td>dynamic scoping</td><td>5, 8</td></tr>
+    <tr><td>environment and store apart</td><td>one map from names to values</td><td>6</td></tr>
+    <tr><td>the store is a function, updated by chaining</td><td>a dictionary copied at each update</td><td>6, 7</td></tr>
+    <tr><td><code>while</code> by recursion, as its equation</td><td>a Python loop</td><td>7</td></tr>
+    <tr><td>blocks: the store as a stack</td><td>declarations survive the block</td><td>7</td></tr>
+    <tr><td>functions denotable only</td><td>functions as values, a heap</td><td>8</td></tr>
+    <tr><td>call by value</td><td>by name, by reference</td><td>8</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>The same pattern, elsewhere</h2>
+  <p class="lead">Lecture 11 applied it to a logic: the formulas of SLCS have a syntax, and each formula denotes a set of points of an image, computed by a recursive evaluator.</p>
+  <p>Syntax, semantic domains, a meaning computed on the tree: a language for images, music or graphs is built the same way, and so is yours.</p>
+</section>
+
+<section>
+  <h2>Now, your language</h2>
+  <ul>
+    <li>A domain of your choice, with clear semantic domains, binding, a scoping rule, a stack-like memory, control structures and functions, interpreted on the AST.</li>
+    <li>Examples that show what the language can say in its domain, including iteration or recursion.</li>
+    <li>A short README written by you; slides, a demo, and questions on memory, scoping, primitives and operators.</li>
+  </ul>
+  <p class="note">The instructions: <a href="https://vincenzoml.github.io/PLDW/project-2026/">vincenzoml.github.io/PLDW/project-2026</a></p>
+</section>
+
 <!-- ================================================================ exercises -->
 
 <section class="part">
