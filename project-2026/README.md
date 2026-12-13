@@ -2,128 +2,100 @@
 
 **Scadenza:** 15 giorni prima dell'orale.
 
-## In breve
+## Panoramica del Progetto
 
-Si progetta e si implementa un **linguaggio specifico di dominio** (DSL) per un dominio applicativo scelto da voi. Lo si presenta all'orale con **slide e una demo**, e si risponde alle domande dei docenti.
+In questo progetto è richiesto di progettare e implementare un Linguaggio Specifico di Dominio (Domain-Specific Language o DSL), focalizzato su un dominio applicativo a scelta. Il compito si basa sui concetti trattati nel corso. In particolare, il linguaggio deve avere:
 
-Il linguaggio deve seguire i principi del corso:
+- domini semantici chiari e ben definiti;
+- binding dei nomi, con ambiente e store distinti;
+- una regola di scoping chiara, presumibilmente statica; se diversa, motivata dal dominio applicativo;
+- una gestione della memoria a stack;
+- strutture di controllo e funzioni;
+- un'interpretazione basata sull'albero sintattico astratto (AST).
 
-- **domini semantici chiari e ben definiti**: cosa può produrre un'espressione, cosa può stare in memoria, cosa può denotare un nome;
-- **binding** dei nomi, con ambiente e store separati;
-- **una regola di scoping chiara**: presumibilmente statica; se è un'altra, deve essere motivata dal dominio applicativo;
-- **memoria gestita a stack**: ciò che un blocco dichiara non gli sopravvive;
-- **strutture di controllo** (scelta e iterazione) e **funzioni**;
-- **interpretazione sull'AST**: un interprete che calcola il significato di un programma a partire dal suo albero sintattico.
+Il progetto si presenta all'esame orale, con slide e una demo.
 
-## 1. Il dominio applicativo: la scelta più importante
+## Implementazione
 
-Il dominio decide quanto sarà interessante tutto il resto. Un buon dominio ha:
+### 1. Selezione di un Dominio Applicativo
 
-- **valori che sono cose, non numeri**: immagini, forme, grafi, melodie, suoni, testi, mesh 3D…;
-- **operatori che combinano valori dello stesso tipo** e ne producono di nuovi (unire, sovrapporre, trasporre, incollare…), così che le espressioni si possano comporre;
-- **un risultato che si vede o si sente**, e che si può mostrare durante la demo.
+La scelta del dominio applicativo è parte importante del progetto: da essa dipendono gli operatori del linguaggio, gli esempi e la presentazione dei risultati. Scegliere un dominio non banale, ad esempio uno dei seguenti. È possibile contattare il docente per consigli nel caso si intenda sviluppare un tema diverso:
 
-Un dominio è **banale** quando il linguaggio è una calcolatrice con i numeri rinominati, o quando ogni programma è una sola chiamata a una funzione di libreria. Usare librerie per i calcoli del dominio va bene, anzi è consigliato; ma gli operatori, la loro composizione e la semantica sono vostri.
+- **Elaborazione di Immagini**: Creare un linguaggio per manipolare immagini, dove le costanti sono nomi di file e le operazioni trasformano una o più immagini (es. somma di immagini, applicazione di maschere). Le variabili rappresentano immagini, e la semantica produce immagini risultanti.
 
-Alcuni domini possibili (per altri, scrivete al docente):
+- **Forme Geometriche**: Sviluppare un linguaggio per operazioni su forme geometriche (es. cerchi, poligoni, forme irregolari), supportando operazioni come unione, intersezione, complemento, o altre ritenute interessanti. Ogni forma è descritta da punti e misure appropriate. Il risultato della valutazione semantica è una rappresentazione astratta delle figure risultanti (es: una lista di polilinee).
 
-- **Elaborazione di immagini**: le costanti sono nomi di file, le operazioni trasformano o combinano immagini (somma, maschere, filtri).
-- **Forme geometriche**: cerchi, poligoni, forme irregolari, con unione, intersezione, complemento; il risultato è una rappresentazione delle figure (per esempio una lista di polilinee).
-- **Grafi**: grafi come insiemi di coppie, con unione, intersezione, e "incollaggio" di grafi diversi identificando nodi.
-- **Composizione musicale**: note come costanti, concatenazione di battute, accordi, armonia, trasposizione; il risultato è una sequenza di insiemi di note indicizzata dal tempo.
-- **Segnali audio**: effetti (delay, riverbero…) su file audio, con funzioni del tempo come valori che modulano i parametri degli effetti.
-- **Modellazione 3D**: complessi simpliciali con scala, rotazione, deformazione, composizione.
-- **Testi**: concatenazione, sostituzione, ripetizione, e altre operazioni; il risultato è il testo finale.
+- **Operazioni su Grafi**: Implementare un linguaggio per grafi non diretti definiti come insiemi di coppie, supportando intersezione, unione e altre operazioni sui grafi. Le variabili possono denotare nodi o insiemi di nodi, e ci possono essere operazioni di "incollaggio" fra grafi diversi identificando nodi che devono essere identificati. Il risultato della valutazione è un grafo.
 
-### In alternativa: un progetto legato alla parte teorica
+- **Composizione Musicale**: Creare un linguaggio per composizione musicale con note come costanti, e operazioni come concatenazione di battute, armonia (diverse note suonate contemporaneamente), creazione di accordi e trasposizione. Il risultato della valutazione è una sequenza di insiemi di note indiciata dal tempo.
 
-Il progetto può essere legato invece al programma della parte teorica del corso: per esempio un model checker, un linguaggio di processi interattivi, o argomenti più teorici. Va discusso prima con il docente, che concorda con voi cosa sostituisce i requisiti qui sotto.
+- **Elaborazione di segnali audio**: Creare un linguaggio per manipolare file audio e applicare effetti, usando una libreria esistente, ad esempio delay, riverbero, ecc. In questo caso è interessante avere come valori nel dominio semantico le funzioni del tempo, che possano poi essere applicate ai parametri degli effetti per modularli (ad esempio: cambiare l'ampiezza del segnale in accordo con "sin(1/t)").
 
-## 2. Gli esempi: significativi, non solo "utili"
+- **Modellazione 3D**: Progettare un linguaggio per descrivere complessi simpliciali (triangolazioni di poliedri) con trasformazioni come scala, rotazione, deformazione e composizione. Il risultato della valutazione è un complesso simpliciale.
 
-Gli esempi sono il modo in cui il linguaggio si giustifica. Un esempio **significativo**:
+- **Manipolazione di testi**: Sviluppare un linguaggio per operazioni su testo che includa concatenazione, sostituzione di stringhe per espressioni, ripetizione k volte e altre operazioni. La valutazione produce il testo finale.
 
-- produce un risultato che vale la pena guardare (o ascoltare) nel dominio, non un numero;
-- usa più operatori di dominio *insieme*, non uno alla volta;
-- usa le funzionalità del linguaggio per una ragione: una funzione perché un pezzo si ripete, una ricorsione o un `while` perché il risultato si costruisce per passi, un `let` perché un valore serve due volte;
-- è abbastanza piccolo da poterlo spiegare all'orale riga per riga.
+**In alternativa**, il progetto può essere legato al programma visto nella parte teorica del corso: ad esempio implementare un model checker, un linguaggio di processi interattivi, o argomenti più teorici. In questo caso va discusso prima con il docente.
 
-Un esempio che fa solo una cosa "utile" (caricare un file, applicare un filtro, salvarlo) non basta: mostra la libreria, non il linguaggio.
+### 2. Requisiti
 
-Richiesti:
+L'implementazione del DSL deve includere:
 
-- **almeno tre programmi di esempio**;
-- **almeno uno con iterazione (`while`) o ricorsione**;
-- nell'insieme, gli esempi devono usare tutte le funzionalità del linguaggio e una buona parte dei suoi operatori.
+- **Domini Semantici**: tipi appropriati per i valori del dominio, per l'ambiente e per lo store
+- **Interprete**: un interprete basato su ambienti che valuti i programmi DSL a partire dall'AST
+- **Operatori di dominio**: in quantità e varietà sufficienti a scrivere esempi significativi
+- **Programmi di Esempio**: almeno tre programmi di esempio nel DSL, di cui almeno uno con iterazione o ricorsione
+- **Visualizzazione o interazione**: una presentazione dei risultati all'utente
 
-## 3. Requisiti dell'implementazione
+### 3. Esempi
 
-- **Domini semantici**: i valori esprimibili, memorizzabili e denotabili, l'ambiente e lo store.
-- **Interprete**: sull'AST, basato su ambienti, che segue le equazioni semantiche.
-- **Visualizzazione o interazione**: il modo in cui l'utente vede i risultati (immagini, file audio, grafici, una pagina web, un REPL…).
+Gli esempi devono essere significativi, non solo "utili": devono mostrare cosa il linguaggio permette di esprimere nel suo dominio, usando insieme i suoi costrutti e i suoi operatori. Nell'insieme, devono coprire le funzionalità del linguaggio.
 
-Il linguaggio di programmazione dell'implementazione è a vostra scelta. Il corso usa Python 3.12+, che resta quello consigliato.
+## Linee Guida per la Consegna
 
-## 4. Il README
+- I progetti si svolgono preferibilmente in coppia, ma possono essere svolti anche individualmente.
+- Il codice deve essere ben documentato con spiegazioni chiare delle decisioni di progettazione, anche se non si richiede di commentare il codice riga per riga (anzi, si sconsiglia di farlo).
+- Includere un file README.md scritto a mano, chiaro e semplice, di 2-3 pagine al massimo, che descriva il dominio, gli operatori di dominio, le scelte implementative, gli esempi e la visualizzazione o interazione con l'utente.
 
-Un file `README.md` **scritto da voi, chiaro e semplice, di 2-3 pagine al massimo**, che descriva:
+## Esame Orale
 
-- il **dominio** e perché lo avete scelto;
-- gli **operatori di dominio**: cosa fanno, su quali valori;
-- le **scelte implementative**: domini semantici, ambiente e store, scoping, passaggio dei parametri, e cosa il linguaggio *non* sa fare;
-- gli **esempi**: cosa calcola ciascuno e cosa mostra del linguaggio;
-- la **visualizzazione / interazione** con l'utente, e come far girare il tutto.
+L'esame orale consiste in una presentazione del progetto con slide, di circa 15 minuti (anche di più, se ritenuto necessario), con una demo. Seguono domande dei docenti, che possono toccare anche gli aspetti del linguaggio visti nel corso: gestione della memoria, scoping, primitive e operatori del linguaggio, ecc.
 
-Il README è necessario per superare l'esame.
+L'orale serve anche a verificare che il progetto sia stato svolto personalmente e che la sua struttura sia ben compresa. Nei progetti in coppia la valutazione è individuale: chi mostra chiaramente di non conoscere il progetto può non superare l'esame indipendentemente dall'altro.
 
-## 5. L'orale
+## Criteri di Valutazione
 
-- Una **presentazione con slide di circa 15 minuti** (anche di più, se serve), con una **demo** del linguaggio.
-- Poi **domande dei docenti**, sul progetto e sugli aspetti del linguaggio visti nel corso: gestione della memoria (ambiente, store, blocchi), scoping, closure, passaggio dei parametri, primitive e operatori, equazioni semantiche.
+Per superare l'esame sono necessari:
 
-Una traccia possibile per le slide:
+- **Correttezza**: i costrutti del linguaggio fanno quello che devono
+- **Aderenza ai principi e alla base matematica del corso**
+- **README**: scritto a mano, chiaro e semplice, come descritto sopra
 
-1. il dominio e i suoi valori;
-2. gli operatori di dominio;
-3. la sintassi, con un programma di esempio;
-4. i domini semantici e le equazioni dei costrutti principali;
-5. gli esempi, con i risultati;
-6. la demo;
-7. cosa il linguaggio non sa fare, e perché.
+Bug o errori semplici non sono motivo di bocciatura.
 
-L'orale serve anche a verificare che il progetto sia vostro e che ne capiate ogni parte. Gli assistenti AI sono permessi mentre costruite; dovete però saper spiegare ogni primitiva, ogni esempio e ogni scelta.
+Il voto è determinato da:
 
-## 6. Criteri di valutazione
+- **Completezza**: costrutti e operatori sufficienti per utilizzare il linguaggio in esempi significativi
+- scelta di un dominio applicativo non banale
+- chiarezza della documentazione e del README
+- completezza degli esempi rispetto alle funzionalità del linguaggio (gli esempi devono contenere anche iterazione o ricorsione)
+- quantità e varietà degli operatori
+- visualizzazione o interazione con l'utente
+- qualità della presentazione orale
 
-**Per superare l'esame** servono:
+La valutazione non segue un punteggio per voce, ma è un giudizio complessivo: prima si verifica che il progetto sia corretto e aderente ai principi del corso, poi si valuta quanto il linguaggio sia completo e usabile nel suo dominio, e quanto bene sia documentato e presentato.
 
-- **correttezza**: i costrutti del linguaggio fanno ciò che devono;
-- **aderenza ai principi e alla base matematica del corso**: domini semantici, binding, ambiente e store, una regola di scoping chiara, memoria a stack, interpretazione sull'AST secondo le equazioni;
-- **il README**, come descritto sopra.
+## Linguaggi e Strumenti
 
-Senza questi l'esame non si supera. Errori o bug semplici, invece, non sono motivo di bocciatura.
+- La scelta del linguaggio di programmazione è lasciata allo studente. Python 3.12+ è il linguaggio utilizzato nel corso.
+- È possibile e consigliabile utilizzare librerie standard appropriate al dominio per i calcoli nel dominio semantico (es. primitive di imaging), ma l'elaborato deve essere svolto in autonomia.
 
-**Il voto** dipende da:
+## NOTE
 
-- **completezza**: costrutti e operatori sufficienti per scrivere esempi significativi;
-- **scelta di un dominio non banale**;
-- **quantità e varietà degli operatori** di dominio;
-- **completezza degli esempi** rispetto alle funzionalità del linguaggio (anche iterazione o ricorsione);
-- **visualizzazione o interazione** con l'utente;
-- **chiarezza** della documentazione e del README;
-- **qualità della presentazione orale**: slide, demo, e risposte alle domande.
+- Il repository con i materiali del corso è disponibile all'indirizzo: https://github.com/vincenzoml/PLDW
+- Il progetto dell'anno scorso è in [`project-2025/`](../project-2025/README.md).
+- Per qualunque chiarimento contattare il docente all'indirizzo e-mail vincenzo.ciancia@isti.cnr.it
 
-In pratica, la valutazione procede in due passi. Prima si verifica che il linguaggio sia corretto e costruito secondo i principi del corso: domini semantici ben definiti, un interprete sull'AST che separa ambiente e store, una regola di scoping chiara, costrutti che seguono le equazioni semantiche, e che sapete spiegare. Se questo c'è, ed è descritto in un README chiaro, l'esame è superato. Poi si decide il voto, con un giudizio complessivo e non con un punteggio per voce: conta soprattutto quanto il linguaggio sia davvero usabile nel suo dominio. Un dominio ricco, operatori vari che si compongono bene, ed esempi che mostrano risultati interessanti usando tutte le funzionalità del linguaggio valgono più di un linguaggio grande ma con esempi poveri. La presentazione e le risposte alle domande fanno parte della valutazione: un progetto ben capito e ben spiegato vale più di uno più esteso ma che non sapete raccontare.
+## SCADENZA
 
-## Consegna
-
-- Il progetto si svolge preferibilmente **in coppia**, ma è ammesso anche individualmente.
-- In coppia, ciascuno deve conoscere tutto il progetto, non solo la propria parte: la valutazione è individuale, e chi mostra chiaramente di non conoscere il progetto può non superare l'esame anche se l'altro lo supera.
-- Si consegna il repository con codice, esempi, README e slide.
-- Scadenza: 15 giorni prima dell'orale, da concordare con il docente.
-
-## Riferimenti
-
-- Materiale del corso: https://github.com/vincenzoml/PLDW — slide online: https://vincenzoml.github.io/PLDW/
-- Progetto dell'anno scorso: [`project-2025/`](../project-2025/README.md)
-- Per chiarimenti: vincenzo.ciancia@isti.cnr.it
+- Di regola 15 giorni prima dell'orale, da concordare con il docente.
