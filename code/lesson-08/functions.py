@@ -466,8 +466,8 @@ def evaluate(ast: Expression, env: Environment, state: State) -> EVal:
             function = closure.function
             if len(args) != len(function.params):
                 raise ValueError(
-                    f"Function {name} expects {len(function.params)} arguments, got {len(args)}"
-                )
+                    f"Function {name} expects "
+                    f"{len(function.params)} arguments, got {len(args)}")
             values = [evaluate(arg, env, state) for arg in args]
             call_env = bind(closure.env, function.name, closure)
             for param, value in zip(function.params, values):
@@ -626,7 +626,9 @@ EXAMPLES: dict[str, str] = {
 
 
 if __name__ == "__main__":
-    print(parse_program("function f(y) = x + y; print f(1)"))
+    program = parse_program("function f(y) = x + y; print f(1)")
+    print(program.first)
+    print(program.rest.first)
 
     for title, src in EXAMPLES.items():
         print(f"\n--- {title}")
