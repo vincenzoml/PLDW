@@ -149,12 +149,12 @@ forall c, d: Client .
     <div>
       <p class="lead">1994, the Pentium division bug</p>
       <p>The Pentium divided with a table of 1066 entries. Five entries held 0 instead of 2, so a few divisions came out wrong from the fourth significant digit: 4195835 / 3145727 gave 1.333739 instead of 1.333820.</p>
-      <p>A mathematics professor, Thomas Nicely, found it while computing sums over twin primes. Intel replaced the chips at a cost of about 475 million dollars, and from then on verified its floating-point units with theorem provers.</p>
+      <p>A mathematics professor, Thomas Nicely, found it while computing sums over twin primes. Intel replaced the chips, at a cost of about 475 million dollars. It then verified the floating point of the Pentium Pro after the fact, and with the Pentium 4 made model checking and theorem proving part of the design.</p>
     </div>
     <div>
       <p class="lead">1996, Ariane 5, flight 501</p>
       <p>The guidance software was reused from Ariane 4. One instruction converted a horizontal velocity from a 64-bit float to a 16-bit integer. On Ariane 4 the value always fitted; Ariane 5 was faster, and it did not.</p>
-      <p>The conversion raised an error, the guidance computer and its identical backup both stopped, and the rocket broke up about 40 seconds after launch. That code was not even needed once the rocket had left the pad.</p>
+      <p>The conversion raised an error, the guidance computer and its identical backup both stopped, and the rocket broke up about 40 seconds after launch. The failing code aligned the platform before launch. Ariane 4 kept it running for 40 seconds after liftoff, to restart quickly after a last-second hold; Ariane 5 did not need it.</p>
     </div>
   </div>
 </section>
@@ -210,24 +210,14 @@ forall c, d: Client .
 </section>
 
 <section>
-  <h2>If a machine proved the Riemann hypothesis</h2>
+  <h2>The Riemann hypothesis, November 2026</h2>
   <ul>
-    <li>Riemann stated it in 1859: the non-trivial zeros of the zeta function all have real part 1/2. Hundreds of theorems on prime numbers start with "assuming the Riemann hypothesis".</li>
-    <li>Suppose a program found a proof of a million lines, checked in Lean. We would know it is true. We might not know why.</li>
-    <li>The four colour theorem was proved by computer in 1976, and checked in Coq in 2005. Mathematicians accepted it and kept looking for a proof that explains it.</li>
-    <li>A proof is also where new methods come from: those invented to attack an open problem often matter more than its answer. To advance abstract mathematics someone has to read proofs, learn from them, and build on them.</li>
+    <li>Riemann stated it in 1859. For 167 years it stayed open, and hundreds of theorems on prime numbers were proved "assuming the Riemann hypothesis".</li>
+    <li>On 20 November 2026 Levent Alpöge released a proof: a Lean library of about 17 million lines, developed with the help of Claude.</li>
+    <li>The next day the Lean FRO and the Mathlib Initiative certified it: the statement is the one in Mathlib, and the proof passed Lean's kernel and several independent checkers.</li>
+    <li>No proof in words was released. We know that the hypothesis is true; mathematicians are now reading the proof to find out why, and what new mathematics is in it. That part is still ours.</li>
   </ul>
-</section>
-
-<section>
-  <h2>The rules come before the work</h2>
-  <ul>
-    <li>Follow the predecessor; never change semantics or add features nobody asked for.</li>
-    <li>A difference that cannot be avoided is asked before it is made.</li>
-    <li>Anything touching a protocol starts from a written specification and an explicit yes.</li>
-    <li>Ask before what cannot be undone; a refused check means stop, never a way around it.</li>
-  </ul>
-  <p class="note">The next slides show a tool built around these rules.</p>
+  <p class="note">Sources: the Lean community blog, 21 November 2026; Wikipedia, "Riemann hypothesis".</p>
 </section>
 
 <section>
