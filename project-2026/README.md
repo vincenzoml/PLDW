@@ -1,4 +1,4 @@
-# PROGETTO: un linguaggio specifico di dominio
+# Progetto del corso di Linguaggi di Programmazione — anno accademico 2026/2027
 
 **Scadenza:** 15 giorni prima dell'orale.
 
@@ -6,23 +6,14 @@
 
 Si progetta e si implementa un **linguaggio specifico di dominio** (DSL) per un dominio applicativo scelto da voi. Lo si presenta all'orale con **slide e una demo**, e si risponde alle domande dei docenti.
 
-Il linguaggio deve avere *almeno* ciò che abbiamo costruito nel corso:
+Il linguaggio deve seguire i principi del corso:
 
-- espressioni, con operatori sul vostro dominio;
-- `let` (nomi per valori);
-- variabili e assegnamento (ambiente e store separati);
-- `if … then … else` e `while`;
-- funzioni, con scoping statico.
-
-I concetti del corso a cui il progetto deve aderire:
-
-- tipi e pattern matching strutturale;
-- interpreti e alberi sintattici astratti;
-- domini semantici e interpretazione basata su ambienti;
-- binding dei nomi e scoping statico;
-- stato, comandi, store;
-- strutture di controllo;
-- funzioni e closure.
+- **domini semantici chiari e ben definiti**: cosa può produrre un'espressione, cosa può stare in memoria, cosa può denotare un nome;
+- **binding** dei nomi, con ambiente e store separati;
+- **una regola di scoping chiara**: presumibilmente statica; se è un'altra, deve essere motivata dal dominio applicativo;
+- **memoria gestita a stack**: ciò che un blocco dichiara non gli sopravvive;
+- **strutture di controllo** (scelta e iterazione) e **funzioni**;
+- **interpretazione sull'AST**: un interprete che calcola il significato di un programma a partire dal suo albero sintattico.
 
 ## 1. Il dominio applicativo: la scelta più importante
 
@@ -43,7 +34,10 @@ Alcuni domini possibili (per altri, scrivete al docente):
 - **Segnali audio**: effetti (delay, riverbero…) su file audio, con funzioni del tempo come valori che modulano i parametri degli effetti.
 - **Modellazione 3D**: complessi simpliciali con scala, rotazione, deformazione, composizione.
 - **Testi**: concatenazione, sostituzione, ripetizione, e altre operazioni; il risultato è il testo finale.
-- **Calcolo di processi**: un linguaggio come quelli del corso, con composizione parallela e comunicazione.
+
+### In alternativa: un progetto legato alla parte teorica
+
+Il progetto può essere legato invece al programma della parte teorica del corso: per esempio un model checker, un linguaggio di processi interattivi, o argomenti più teorici. Va discusso prima con il docente, che concorda con voi cosa sostituisce i requisiti qui sotto.
 
 ## 2. Gli esempi: significativi, non solo "utili"
 
@@ -64,10 +58,8 @@ Richiesti:
 
 ## 3. Requisiti dell'implementazione
 
-- **Sintassi**: una grammatica chiara (con un generatore di parser come Lark, o scritta a mano).
-- **AST**: strutture dati che rappresentano i programmi.
-- **Domini semantici**: i tipi dei valori (esprimibili, memorizzabili, denotabili), dell'ambiente e dello store.
-- **Interprete**: basato su ambienti, che segue le equazioni semantiche.
+- **Domini semantici**: i valori esprimibili, memorizzabili e denotabili, l'ambiente e lo store.
+- **Interprete**: sull'AST, basato su ambienti, che segue le equazioni semantiche.
 - **Visualizzazione o interazione**: il modo in cui l'utente vede i risultati (immagini, file audio, grafici, una pagina web, un REPL…).
 
 Il linguaggio di programmazione dell'implementazione è a vostra scelta. Il corso usa Python 3.12+, che resta quello consigliato.
@@ -106,7 +98,7 @@ L'orale serve anche a verificare che il progetto sia vostro e che ne capiate ogn
 **Per superare l'esame** servono:
 
 - **correttezza**: i costrutti del linguaggio fanno ciò che devono;
-- **aderenza ai principi e alla base matematica del corso**: domini semantici, ambiente e store, scoping statico, closure, equazioni;
+- **aderenza ai principi e alla base matematica del corso**: domini semantici, binding, ambiente e store, una regola di scoping chiara, memoria a stack, interpretazione sull'AST secondo le equazioni;
 - **il README**, come descritto sopra.
 
 Senza questi l'esame non si supera. Errori o bug semplici, invece, non sono motivo di bocciatura.
@@ -121,7 +113,7 @@ Senza questi l'esame non si supera. Errori o bug semplici, invece, non sono moti
 - **chiarezza** della documentazione e del README;
 - **qualità della presentazione orale**: slide, demo, e risposte alle domande.
 
-In pratica, la valutazione procede in due passi. Prima si verifica che il linguaggio sia corretto e costruito secondo i principi del corso: un interprete che separa ambiente e store, che rispetta lo scoping statico, le cui funzioni sono closure e i cui costrutti seguono le equazioni semantiche, e che sapete spiegare. Se questo c'è, ed è descritto in un README chiaro, l'esame è superato. Poi si decide il voto, con un giudizio complessivo e non con un punteggio per voce: conta soprattutto quanto il linguaggio sia davvero usabile nel suo dominio. Un dominio ricco, operatori vari che si compongono bene, ed esempi che mostrano risultati interessanti usando tutte le funzionalità del linguaggio valgono più di un linguaggio grande ma con esempi poveri. La presentazione e le risposte alle domande fanno parte della valutazione: un progetto ben capito e ben spiegato vale più di uno più esteso ma che non sapete raccontare.
+In pratica, la valutazione procede in due passi. Prima si verifica che il linguaggio sia corretto e costruito secondo i principi del corso: domini semantici ben definiti, un interprete sull'AST che separa ambiente e store, una regola di scoping chiara, costrutti che seguono le equazioni semantiche, e che sapete spiegare. Se questo c'è, ed è descritto in un README chiaro, l'esame è superato. Poi si decide il voto, con un giudizio complessivo e non con un punteggio per voce: conta soprattutto quanto il linguaggio sia davvero usabile nel suo dominio. Un dominio ricco, operatori vari che si compongono bene, ed esempi che mostrano risultati interessanti usando tutte le funzionalità del linguaggio valgono più di un linguaggio grande ma con esempi poveri. La presentazione e le risposte alle domande fanno parte della valutazione: un progetto ben capito e ben spiegato vale più di uno più esteso ma che non sapete raccontare.
 
 ## Consegna
 
