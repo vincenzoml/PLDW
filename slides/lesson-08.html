@@ -72,13 +72,12 @@ print gcd(48, 18)
 fundecl: "function" IDENTIFIER "(" params ")" "=" expr
 params: (IDENTIFIER ("," IDENTIFIER)*)?
 
-mono: ground | var | paren | unary | funapp | ifexpr
+mono: ground | var | paren | unary | funapp
 funapp: IDENTIFIER "(" args ")"
 args: (expr ("," expr)*)?
-ifexpr: "if" expr "then" expr "else" expr "endif"
     </code></pre>
     <div>
-      <p class="lead">A declaration is a new command. A call, and an <code>if</code> that gives a value, are new expressions.</p>
+      <p class="lead">A declaration is a new command. A call is a new expression.</p>
       <p>In <code>params</code> and <code>args</code>, the <code>?</code> after the parentheses makes the whole list optional, so a function can have no parameters at all.</p>
       <p>Such a function is still useful: <code>function now() = x</code> gives the value that the variable <code>x</code> has at the moment of the call.</p>
     </div>
@@ -110,15 +109,9 @@ class FunctionDecl:
 class FunctionApp:
     name: str
     args: list[Expression]
-
-@dataclass(frozen=True)
-class IfExpr:
-    cond: Expression
-    then_branch: Expression
-    else_branch: Expression
     </code></pre>
     <div>
-      <p class="lead">The nodes follow the grammar: one command and two expressions.</p>
+      <p class="lead">The nodes follow the grammar: one command and one expression.</p>
       <pre class="out"><code class="language-text" data-trim style="white-space:pre-wrap">
 FunctionDecl(name='f', params=['y'],
   body=Apply(op='+', args=[Var(name='x'), Var(name='y')]))
@@ -365,13 +358,45 @@ print fact(5)
         <li><strong>No choice inside expressions.</strong> The body of a function is an expression, and the <code>if</code> of Lecture 7 is a command.</li>
         <li><strong><code>fact</code> cannot see itself.</strong> Inside the body, the name <code>fact</code> is not bound to anything.</li>
       </ol>
-      <p>One slide for each.</p>
+      <p>The next slides take them in turn.</p>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>1. An <code>if</code> inside expressions</h2>
+  <h2>1. An <code>if</code> inside expressions: syntax</h2>
+  <div class="split flip">
+    <div>
+      <pre><code class="language-python" data-trim>
+mono: ground | var | paren | unary | funapp | ifexpr
+ifexpr: "if" expr "then" expr "else" expr "endif"
+      </code></pre>
+      <pre><code class="language-python" data-trim>
+@dataclass(frozen=True)
+class IfExpr:
+    cond: Expression
+    then_branch: Expression
+    else_branch: Expression
+      </code></pre>
+    </div>
+    <div>
+      <p class="lead">Same keywords as the command of Lecture 7, but the branches are expressions, not sequences of commands:</p>
+      <pre><code class="language-python" data-trim>
+ifelse: "if" expr "then" sequence "else" sequence "endif"
+      </code></pre>
+      <p>It sits in <code>mono</code>, next to the call, so it can appear wherever a number can: <code>1 + if true then 2 else 3 endif</code> gives 3.</p>
+      <pre class="out"><code class="language-text" data-trim style="white-space:pre-wrap">
+IfExpr(cond=Apply(op='==', args=[Var(name='x'), Number(value=0)]),
+  then_branch=Number(value=0),
+  else_branch=Apply(op='/', args=[Number(value=1), Number(value=0)]))
+      </code></pre>
+      <p class="note">The AST of <code>if x == 0 then 0 else 1 / 0 endif</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>1. An <code>if</code> inside expressions: meaning</h2>
   <p class="formula">\( ⟦\mathtt{if}\ c\ \mathtt{then}\ e_1\ \mathtt{else}\ e_2⟧(\rho, \sigma) = ⟦e_1⟧(\rho, \sigma) \text{ if } ⟦c⟧(\rho, \sigma) \text{ is true, else } ⟦e_2⟧(\rho, \sigma) \)</p>
   <div class="split flip">
     <div>
