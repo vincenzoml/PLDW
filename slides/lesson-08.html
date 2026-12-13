@@ -194,10 +194,22 @@ def execute(command, env, state):
         case FunctionDecl(name):
             return bind(env, name, Closure(command, env)), state
     </code></pre>
-    <div>
-      <p class="formula">\( ⟦\mathtt{function}\ f(\bar{x}) = e⟧(\rho, \sigma) = \big(\rho[f \mapsto \langle f, \bar{x}, e, \rho\rangle],\ \sigma\big) \)</p>
-      <p class="lead"><code>command</code> is the node of the AST being executed, here the whole <code>FunctionDecl</code>: name, parameters and body. The closure keeps it as it is, with the environment, and reads parameters and body at each call. The store is returned unchanged.</p>
-      <p class="note">Closer to <code>let</code> than to <code>var</code>. It is a command only so that the commands after it can see it.</p>
+    <p class="formula">\( ⟦\mathtt{function}\ f(\bar{x}) = e⟧(\rho, \sigma) = \big(\rho[f \mapsto \langle f, \bar{x}, e, \rho\rangle],\ \sigma\big) \)</p>
+    <div class="split">
+      <div>
+        <p><code>command</code> is the node of the AST being executed, here the whole <code>FunctionDecl</code>. The closure keeps it as it is, with the environment, and reads it at each call. The store is returned unchanged.</p>
+        <p class="note">Closer to <code>let</code> than to <code>var</code>. It is a command only so that the commands after it can see it.</p>
+      </div>
+      <div>
+        <p>The closure \( \langle f, \bar{x}, e, \rho\rangle \):</p>
+        <ul>
+          <li>\( f \), the name: bound again at each call, so that the body can call \( f \);</li>
+          <li>\( \bar{x} \), the parameters, bound at the call to the values of the arguments;</li>
+          <li>\( e \), the body, evaluated at each call;</li>
+          <li>\( \rho \), the environment of the declaration: static scoping.</li>
+        </ul>
+        <p class="note">In the code the first three are the <code>FunctionDecl</code> node, the fourth is <code>env</code>.</p>
+      </div>
     </div>
   </div>
 </section>
