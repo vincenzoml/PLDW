@@ -41,23 +41,42 @@ function fit(slide) {
   if (!slide || slide.classList.contains("part") || slide.classList.contains("title")) return;
   // only the flow content counts: the running head, popups and overlays sit on top of it
   const kids = [...slide.children].filter(k => !["absolute", "fixed"].includes(getComputedStyle(k).position));
+  // The slide is shrunk by lowering its font size, not with CSS zoom: Safari lays out
+  // zoomed boxes differently from Chrome (narrow columns, clipped text).
+  slide.style.fontSize = "";
   kids.forEach(k => (k.style.zoom = ""));
-  slide.querySelectorAll("pre").forEach(p => (p.style.fontSize = ""));
-  slide.querySelectorAll("pre code").forEach(c => {
-    if (c.scrollWidth > c.clientWidth + 1) {
-      const pre = c.parentElement, fs = parseFloat(getComputedStyle(pre).fontSize);
-      pre.style.fontSize = (fs * c.clientWidth / c.scrollWidth - 0.3) + "px";
-    }
-  });
-  const box = slide.getBoundingClientRect(), scale = box.width / slide.offsetWidth;
-  let top = Infinity, bottom = 0;
-  kids.forEach(k => {
-    const r = k.getBoundingClientRect();
-    if (r.height) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
-  });
-  if (!isFinite(top)) return;
-  const used = (bottom - top) / scale, room = 690 - (top - box.top) / scale;
-  if (used > room) kids.forEach(k => (k.style.zoom = String(Math.max(0.6, room / used))));
+  const base = parseFloat(getComputedStyle(slide).fontSize);
+  const fitListings = () => {
+    slide.querySelectorAll("pre").forEach(p => (p.style.fontSize = ""));
+    slide.querySelectorAll("pre code").forEach(c => {
+      if (c.scrollWidth > c.clientWidth + 1) {
+        const pre = c.parentElement, fs = parseFloat(getComputedStyle(pre).fontSize);
+        pre.style.fontSize = (fs * c.clientWidth / c.scrollWidth - 0.3) + "px";
+      }
+    });
+  };
+  const overflow = () => {
+    const box = slide.getBoundingClientRect(), scale = box.width / slide.offsetWidth;
+    let top = Infinity, bottom = 0;
+    kids.forEach(k => {
+      const r = k.getBoundingClientRect();
+      if (r.height) { top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+    });
+    if (!isFinite(top)) return 1;
+    return (690 - (top - box.top) / scale) / ((bottom - top) / scale);
+  };
+  fitListings();
+  let f = 1;
+  for (let i = 0; i < 6; i++) {
+    const ratio = overflow();
+    if (ratio >= 1 || f <= 0.6) break;
+    f = Math.max(0.6, f * Math.min(ratio, 0.98));
+    slide.style.fontSize = base * f + "px";
+    fitListings();
+  }
+  // Images and diagrams with a fixed size do not follow the font: zoom as a last resort.
+  const rest = overflow();
+  if (rest < 1) kids.forEach(k => (k.style.zoom = String(Math.max(0.6, rest))));
 }
 
 // Carousel: a row of cards; each hidden .carousel-step fragment brings the next card to the
