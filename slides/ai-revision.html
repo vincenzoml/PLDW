@@ -177,9 +177,10 @@ forall c, d: Client .
 
 <section>
   <h2>Harnesses you can look at</h2>
-  <ul>
+  <ul style="font-size:.78em">
     <li><strong>Continuous integration.</strong> On GitHub, a change to a project is merged only when the project's tests and checks pass on a clean machine. The harness that existed before AI: it does not trust the author either.</li>
-    <li><strong>SWE-bench</strong> (Princeton, 2023). About 2,300 real issues from 12 Python projects. A model's patch counts as a solution only if the tests written with the real fix now pass and the old tests still pass.</li>
+    <li><strong><a href="https://pi.dev">Pi</a></strong>, an open-source coding agent: four tools (read, write, edit, run a command), and everything else added as extensions you can read and change.</li>
+    <li><strong><a href="https://github.com/codelion/openevolve">OpenEvolve</a></strong>, an open-source version of DeepMind's AlphaEvolve. The model proposes changes to a program, an evaluator written by a person scores them, and the best ones are kept.</li>
     <li><strong>Claude Code</strong>, the assistant used for this course. It asks permission before running commands or editing files, and hooks run the owner's checks at fixed points, for example before every command.</li>
   </ul>
 </section>
