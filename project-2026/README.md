@@ -1,6 +1,8 @@
 # Progetto del corso di Linguaggi di Programmazione — anno accademico 2026/2027
 
-**Scadenza:** 15 giorni prima dell'orale, la cui data sarà comunicata.
+**Consegna del progetto:** venerdì 15 gennaio 2027.
+
+**Orali:** venerdì 22 gennaio 2027 oppure venerdì 5 febbraio 2027.
 
 ## Panoramica del Progetto
 
@@ -65,7 +67,7 @@ L'uso di strumenti di intelligenza artificiale non è vietato, ma va dichiarato 
 
 ## Esame Orale
 
-Gli orali si svolgono tutti assieme, in una data che sarà comunicata. L'esame orale consiste in una presentazione del progetto con slide, di circa 15 minuti (anche di più, se ritenuto necessario), con una demo. Seguono domande dei docenti, che possono toccare anche gli aspetti del linguaggio visti nel corso: gestione della memoria, scoping, primitive e operatori del linguaggio, ecc.
+Gli orali si svolgono tutti assieme, venerdì 22 gennaio 2027 oppure venerdì 5 febbraio 2027. L'esame orale consiste in una presentazione del progetto con slide, di circa 15 minuti (anche di più, se ritenuto necessario), con una demo. Seguono domande dei docenti, che possono toccare anche gli aspetti del linguaggio visti nel corso: gestione della memoria, scoping, primitive e operatori del linguaggio, ecc.
 
 L'orale serve anche a verificare che il progetto sia stato svolto personalmente e che la sua struttura sia ben compresa. Nei progetti in coppia la valutazione è individuale: chi mostra chiaramente di non conoscere il progetto può non superare l'esame indipendentemente dall'altro.
 
@@ -105,4 +107,5 @@ La valutazione non segue un punteggio per voce, ma è un giudizio complessivo: p
 
 ## SCADENZA
 
-- 15 giorni prima dell'orale. La data dell'orale sarà comunicata: gli orali si svolgono tutti assieme.
+- Consegna del progetto: venerdì 15 gennaio 2027.
+- Orali: venerdì 22 gennaio 2027 oppure venerdì 5 febbraio 2027.
